@@ -1,4 +1,4 @@
-#include "Server/MatchManager.h"
+﻿#include "Server/MatchManager.h"
 #include <cstring>
 #include <chrono>
 #include "Network/NetBitWriter.h"
@@ -478,7 +478,8 @@ namespace tomato
 		writer.WriteInt(static_cast<uint16_t>(TCPPacketType::MATCH_PEER_TICK_SYNC), static_cast<uint16_t>(TCPPacketType::COUNT)); // packet header (type)
 		writer.WriteInt(static_cast<uint16_t>(matchId), std::numeric_limits<uint16_t>::max()); // Match Id
 		writer.WriteInt(static_cast<uint8_t>(leftId), std::numeric_limits<uint8_t>::max());
-		writer.WriteInt(static_cast<int64_t>(minTick), std::numeric_limits<int64_t>::max());
+		// minTick이 음수일 수 있으므로 +1 하여 전송
+        writer.WriteInt(static_cast<uint32_t>(minTick + 1), std::numeric_limits<uint32_t>::max());
 
 		// write packet size
 		uint16_t size = writer.GetByteSize();

@@ -1,4 +1,4 @@
-#include "GameNetwork/NetSession.h"
+#include "GameNetwork/GameNetSession.h"
 #include "Network/ClientNetwork.h"
 
 #include "GameNetwork/Message/NetMessage.h"
@@ -51,7 +51,11 @@ namespace tomato
 	{
 		state_ = nullptr;
 		for (auto& peer : peers_)
-			peer.active = false;
+        {
+            peer.active = false;
+            peer.confirmedTick = -1;
+            peer.removeTick = NOT_REMOVED;
+        }
 	}
 
 	void GameNetSession::OnInputReceived(const InputCommand& inputCmd)
@@ -77,8 +81,19 @@ namespace tomato
 		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
 		{
 			const auto& peer = peers_[id];
-			if (!peer.active || tick <= peer.confirmedTick || IsReceived(peer, tick))
+			if (!peer.active)
 				continue;
+
+            if (tick >= peer.removeTick)
+            {
+                ActionSnapshot none;
+                none.tick = tick;
+                state_->SetPlayerInput(tick, none, id);
+                continue;
+            }
+
+            if (tick <= peer.confirmedTick || IsReceived(peer, tick))
+                continue;
 
 			ActionSnapshot predicted;
 			predicted.tick = tick;
@@ -109,7 +124,7 @@ namespace tomato
 		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
 		{
 			const auto& peer = peers_[id];
-			if (!peer.active)
+			if (!peer.active || peer.removeTick != NOT_REMOVED)
 				continue;
 
 			// 상대가 받지 못한 틱부터 최신 틱까지 (payload 한도 내에서)
@@ -145,7 +160,7 @@ namespace tomato
 		int64_t confirmed = std::numeric_limits<int64_t>::max();
 		for (const auto& peer : peers_)
 		{
-			if (peer.active)
+			if (peer.active && peer.removeTick == NOT_REMOVED)
 				confirmed = std::min(confirmed, peer.confirmedTick);
 		}
 		return confirmed;
@@ -153,7 +168,7 @@ namespace tomato
 
 	int64_t GameNetSession::GetConfirmedTick(PlayerId playerId) const
 	{
-		if (playerId < 0 || peers_.size() <= playerId)
+		if (playerId < 0 || MAX_MATCH_PLAYERS <= playerId)
 			return -1;
 
 		return peers_[playerId].confirmedTick;
@@ -183,15 +198,44 @@ namespace tomato
 		}
 	}
 
-	bool GameNetSession::IsPeerInputActive(PlayerId id)
+	bool GameNetSession::IsPeerInputActive(const PlayerId id)
 	{
-		if (id < 0 || id >= peers_.size())
+		if (id < 0 || id >= MAX_MATCH_PLAYERS)
 			return false;
 
 		return peers_[id].active;
 	}
 
-	void GameNetSession::StoreRemoteInput(PlayerId id, const ActionSnapshot& input)
+    void GameNetSession::RemovePlayer(const PlayerId id, const int64_t removeTick)
+    {
+        if (id >= MAX_MATCH_PLAYERS)
+            return;
+
+        auto& peer = peers_[id];
+        if (peer.removeTick != NOT_REMOVED) // 이미 이전에 처리 됨 (중복 처리 방지)
+            return;
+
+        if (peer.active && removeTick > peer.confirmedTick + 1)
+        {
+            // 서버로부터 받은 removeTick에 오류 발생
+            TMT_WARN << "Removing player with unconfirmed inputs (player: " << int(id)
+            << ", removeTick: " << removeTick << ", confirmed: " << peer.confirmedTick << ")";
+        }
+
+        peer.removeTick = removeTick;
+
+        // 이미 시뮬레이션 된 구간이라도 removeTick부터 제거된 플레이어의 입력을 '입력 없음'으로 재시뮬레이션
+        rollbackTick_ = std::min(rollbackTick_, removeTick);
+    }
+
+    bool GameNetSession::IsPlayerActiveAt(tomato::PlayerId id, int64_t tick) const
+    {
+        if (id >= MAX_MATCH_PLAYERS)
+            return true;
+        return tick < peers_[id].removeTick;
+    }
+
+	void GameNetSession::StoreRemoteInput(const PlayerId id, const ActionSnapshot& input)
 	{
 		auto& peer = peers_[id];
 		const int64_t tick = input.tick;
@@ -199,6 +243,10 @@ namespace tomato
 		// 이미 확정된 입력
 		if (tick <= peer.confirmedTick)
 			return;
+
+        // 이탈한 플레이어는 '입력 없음' 처리 위해 실제 입력 무시
+        if (tick >= peer.removeTick)
+            return;
 
 		// ROLLBACK_WINDOW 크기를 넘는 미래 틱의 입력은 확정되지 않은 슬롯을 덮어쓰게 되므로 버림
 		if (tick - peer.confirmedTick > ROLLBACK_WINDOW)

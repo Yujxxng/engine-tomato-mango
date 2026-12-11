@@ -4,16 +4,14 @@
 #include <cstdint>
 #include <concepts>
 #include "Network/NetTypes.h"
+#include "Network/NetSerializableInt.h"
 
 namespace tomato
 {
     /**
      * @brief Bit-level writer for network message serialization.
      *
-     * buffer_에 최소 비트만 사용하여 비트 단위 직렬화한다.
-     *
-     * @note 현재는 int 계열 기본 타입에 대한 직렬화만 지원하지만,
-     *       향후 메시지 타입이 늘어날 경우, 기본 타입에 대한 비트 단위 처리는 BitWriter로 옮길 수 있다.
+     * @see Core/Network/NetBitReader.h
      */
     class NetBitWriter
     {
@@ -28,8 +26,7 @@ namespace tomato
          * @param out Pointer of raw byte buffer to be sent to the network.
          */
         explicit NetBitWriter(RawBuffer* out)
-            : buffer_(out->data()), byteNum_(MAX_PACKET_SIZE), bitPos_(0) {
-        }
+            : buffer_(out->data()), byteNum_(MAX_PACKET_SIZE), bitPos_(0) {}
 
         /**
          * @brief Writes an integer value with the range [0, maxValue) to buffer.
@@ -42,7 +39,7 @@ namespace tomato
          * @note inValue \< maxValue
          */
         template<typename T>
-        requires std::integral<T>
+        requires NetSerializableInt<T>
         void WriteInt(const T inValue, int64_t maxValue)
         {
             SerializeInt(inValue, maxValue);

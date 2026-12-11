@@ -3,16 +3,12 @@
 
 #include <cstdint>
 #include <concepts>
+#include "Network/NetSerializableInt.h"
 
 namespace tomato
 {
     /**
      * @brief Bit-level reader for network message deserialization.
-     *
-     * buffer_���� ��Ʈ ������ �ּ� ��Ʈ�� �о� ������ȭ�Ѵ�.
-     *
-     * @note ����� int �迭 �⺻ Ÿ�Կ� ���� ������ȭ�� ����������,
-     *       ���� �޽��� Ÿ���� �þ ���, �⺻ Ÿ�Կ� ���� ��Ʈ ���� ó���� BitReader�� �ű� �� �ִ�.
      *
      * @see Unreal Engine FBitReader
      */
@@ -32,12 +28,12 @@ namespace tomato
          * @param outValue Output variable to store the decoded value.
          * @param maxValue Exclusive upper bound of the value range.
          *
-         * [0, maxValue)�� ��Ÿ���� ���� �ʿ��� �ּ� ��Ʈ�� �о� ������ȭ�� �����Ѵ�.
+         * [0, maxValue)를 나타내기 위해 필요한 최소 비트를 읽어 역직렬화를 수행한다.
          *
          * @note outValue \< maxValue
          */
         template<typename T>
-            requires std::integral<T>
+            requires NetSerializableInt<T>
             void ReadInt(T& outValue, int64_t maxValue)
         {
             outValue = static_cast<T>(DeserializeInt(maxValue));

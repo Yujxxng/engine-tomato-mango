@@ -3,7 +3,7 @@
 
 #include "Simulation/Tick/TickFwd.h"
 #include "Network/ClientNetwork.h"
-#include "GameNetwork/NetSession.h"
+#include "GameNetwork/GameNetSession.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
 
 namespace tomato

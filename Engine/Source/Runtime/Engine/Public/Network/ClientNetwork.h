@@ -19,7 +19,7 @@
 #include "Network/UDPNetDriver.h"
 #include "Network/TCPNetDriver.h"
 #include "Network/NetConnection.h"
-#include "GameNetwork/NetSession.h"
+#include "GameNetwork/GameNetSession.h"
 
 namespace tomato
 {

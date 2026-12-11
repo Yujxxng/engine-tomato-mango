@@ -156,10 +156,11 @@ namespace tomato
 
 		case TCPPacketType::MATCH_PEER_TICK_REPORT:
 		{
-			uint8_t target{}; int64_t tick{};
+			uint8_t target{}; uint32_t tickNext{};
 			reader.ReadInt(matchId, std::numeric_limits<uint16_t>::max());
 			reader.ReadInt(target, std::numeric_limits<uint8_t>::max());
-			reader.ReadInt(tick, std::numeric_limits<int64_t>::max());
+			reader.ReadInt(tickNext, std::numeric_limits<uint32_t>::max());
+            const int64_t tick = static_cast<int64_t>(tickNext) - 1;    // +1 하여 전송된 값 복구
 			MatchRequestQueue.Emplace(client, addr, name, matchId, MatchRequestAction::TickReport, target, tick);
 			break;
 		}

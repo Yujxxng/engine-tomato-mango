@@ -1,9 +1,10 @@
-#ifndef MANGO_NETSESSION_H
-#define MANGO_NETSESSION_H
+#ifndef MANGO_GAMENETSESSION_H
+#define MANGO_GAMENETSESSION_H
 
 #include <array>
 #include <cstdint>
 #include <chrono>
+#include <limits>
 #include "Network/NetworkFwd.h"
 #include "Network/NetTypes.h"
 #include "GameNetwork/GameNetworkFwd.h"
@@ -61,11 +62,15 @@ namespace tomato
 		int64_t GetRollbackTick() const { return rollbackTick_; }
 
 		/**
-		 * 모든 원격 플레이어의 입력을 빠짐없이 받은 가장 마지막 틱(최대 틱).
-		 * 이 틱 이하로는 롤백이 일어나지 않는다.
-		 * @return 원격 플레이어가 없으면 INT64_MAX
+		 * @return 모든 원격 플레이어의 입력을 빠짐없이 받은 가장 마지막 틱
+		 * @remark 이 틱 이하로는 롤백이 일어나지 않는다. 원격 플레이어가 없으면 INT64_MAX을 반환한다.
 		 */
 		int64_t GetConfirmedTick() const;
+        /**
+         * @param playerId 원격 플레이어 ID
+         * @return 원격 플레이어 한 명의 입력을 빠짐없이 받은 가장 마지막 틱
+         * @remark 매치 시작 전이면 -1을 반환
+         */
 		int64_t GetConfirmedTick(PlayerId playerId) const;
 
 		/**
@@ -78,7 +83,23 @@ namespace tomato
 
 		bool IsPeerInputActive(PlayerId id);
 
+        /**
+         * 이탈한 원격 플레이어를 removeTick부터 제거
+         * @param id 이탈한 원격 플레이어 ID
+         * @param removeTick 원격 플레이어를 제거할 시점 (모든 클라이언트가 같은 값을 써야 하므로 서버로부터 받음)
+         * @remark removeTick 이후 id의 입력은 실제 입력 유무와 상관없이 적용되지 않는다.
+         */
+        void RemovePlayer(PlayerId id, int64_t removeTick);
+
+        /**
+         * @param tick 플레이어의 존재를 확인할 시점
+         * @return 해당 플레이어가 존재하지 않으면 false, 그 외 모든 경우 true
+         */
+        bool IsPlayerActiveAt(PlayerId id, int64_t tick) const;
+
 	private:
+        static constexpr int64_t NOT_REMOVED = std::numeric_limits<int64_t>::max();
+
 		/// 원격 플레이어 한 명에 대한 입력 수신 상태
 		struct PeerInputStatus
 		{
@@ -91,6 +112,9 @@ namespace tomato
 
 			/// 상대가 내 입력을 빠짐없이 받은 가장 마지막 틱
 			int64_t ackedTick{-1};
+
+            /// 플레이어가 제거되는 시점의 틱
+            int64_t removeTick{NOT_REMOVED};
 
 			/// 수신 여부 확인용 (received[t] == t 이면 t틱의 입력 수신 완료)
 			Timeline<int64_t> received;
@@ -121,4 +145,4 @@ namespace tomato
 		std::chrono::steady_clock::time_point lastSendTime_;
 	};
 }
-#endif //MANGO_NETSESSION_H
+#endif //MANGO_GAMENETSESSION_H

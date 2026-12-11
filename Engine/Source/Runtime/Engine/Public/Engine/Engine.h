@@ -24,7 +24,7 @@
 #include "Network/NetworkEvents.h"
 #include "Network/NetworkAPI.h"
 
-#include "GameNetwork/NetSession.h"
+#include "GameNetwork/GameNetSession.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
 
 #include "Editor.h"

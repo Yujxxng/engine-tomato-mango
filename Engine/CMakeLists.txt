@@ -119,7 +119,7 @@ set(ENGINE_HEADERS
         Source/Runtime/Engine/Public/Network/NetworkAPI.h
         Source/Runtime/Engine/Public/GameNetwork/Message/InputMessage.h
         Source/Runtime/Engine/Public/GameNetwork/Message/NetMessage.h
-        Source/Runtime/Engine/Public/GameNetwork/NetSession.h
+        Source/Runtime/Engine/Public/GameNetwork/GameNetSession.h
         Source/Runtime/Engine/Public/ECS/Components/Hierarchy.h
         Source/Runtime/Engine/Public/ECS/Systems/IntegrationSystem.h
         Source/Runtime/Engine/Public/Prefab/Prefab.h
@@ -250,6 +250,7 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/GameObject/Character/CharacterFwd.h
 		Source/Runtime/Engine/Public/GameNetwork/GameNetworkFwd.h
         Source/Runtime/Editor/Public/EditorEvents.h
+		Source/Runtime/Core/Public/Network/NetSerializableInt.h
 )
 
 set(ENGINE_SOURCES
@@ -299,7 +300,7 @@ set(ENGINE_SOURCES
         Source/Runtime/Engine/Private/Network/NetworkRuntime.cpp
         Source/Runtime/Engine/Private/Network/NetworkAPI.cpp
         Source/Runtime/Engine/Private/GameNetwork/Message/InputMessage.cpp
-        Source/Runtime/Engine/Private/GameNetwork/NetSession.cpp
+		Source/Runtime/Engine/Private/GameNetwork/GameNetSession.cpp
         Source/Runtime/Engine/Private/ECS/Systems/IntegrationSystem.cpp
         Source/Runtime/Engine/Private/Collision/Detection/Broad/BroadPhase.cpp
         Source/Runtime/Engine/Private/ECS/Components/Transform.cpp

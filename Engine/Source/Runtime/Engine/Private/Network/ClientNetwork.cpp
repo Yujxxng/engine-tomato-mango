@@ -449,7 +449,8 @@ namespace tomato
 
             writer.WriteInt(matchID_, std::numeric_limits<MatchId>::max());
             writer.WriteInt(*peerId, std::numeric_limits<PlayerId>::max());
-            writer.WriteInt(lastPeerTick, std::numeric_limits<int64_t>::max());
+            // 틱이 음수일 수 있으므로 +1 하여 전송
+            writer.WriteInt(static_cast<uint32_t>(lastPeerTick + 1), std::numeric_limits<uint32_t>::max());
             break;
         }
 
@@ -590,16 +591,24 @@ namespace tomato
 
         uint16_t readMatchId{ 0 };
         uint8_t readLeftPeerId{ 0 };
-        int64_t readTick{ -1 };
+        uint32_t readTickNext{ 0 };
         
         reader.ReadInt(readMatchId, std::numeric_limits<uint16_t>::max()); // Match Id
         reader.ReadInt(readLeftPeerId, std::numeric_limits<uint8_t>::max());
-        reader.ReadInt(readTick, std::numeric_limits<int64_t>::max());
+        reader.ReadInt(readTickNext, std::numeric_limits<uint32_t>::max());
+
+        // +1 하여 전송된 값을 -1 하여 복구
+        const int64_t minConfirmedTick = static_cast<int64_t>(readTickNext) - 1;
 
         // 각각 유효한 값들인지 확인 후 사용
         std::cout << "[Peer Sync Packet] match: " << (int)readMatchId
-            << " | peer id: " << (int)readLeftPeerId
-            << " | tick: " << (int)readTick << '\n';
+                  << " | peer id: " << (int)readLeftPeerId
+                  << " | tick: " << minConfirmedTick << '\n';
+
+        if (readMatchId != matchID_ || readLeftPeerId == playerID_ || !gameNet_)
+            return;
+
+        gameNet_->RemovePlayer(readLeftPeerId, minConfirmedTick + 1);
     }
 
     std::vector<PeerInfo> ClientNetwork::GetPeerInfos() const
