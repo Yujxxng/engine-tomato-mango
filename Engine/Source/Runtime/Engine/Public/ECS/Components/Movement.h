@@ -11,7 +11,8 @@ namespace tomato
      */
     struct PlayerControlledComponent
     {
-        /// State의 PlayerInputTimelines에 접근할 때 사용하는 인덱스 (NM_Client일 때는 무시됨)
+        /// State의 PlayerInputTimelines의 인덱스로 사용
+        /// NM_Client일 때는 서버가 부여한 PlayerId와 일치해야 한다.
         uint8_t playerIdx{0};
     };
 

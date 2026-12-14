@@ -230,6 +230,7 @@ namespace tomato
 
                 UpdateLocalPlayerInputs(simCtx.tick);
                 netSession_.PredictRemoteInputs(simCtx.tick);
+                netSession_.DeactivateRemovedPlayers(simCtx.tick);
             }
 
             systemManager_.FixedUpdate(simCtx, mode);
@@ -344,6 +345,7 @@ namespace tomato
 
             auto& netSession_ = networkRuntime_.Client().GameNet();
             netSession_.PredictRemoteInputs(simCtx.tick);
+            netSession_.DeactivateRemovedPlayers(simCtx.tick);
 
             systemManager_.FixedUpdate(simCtx, RunMode::Rollback);
             EventDispatcher::GetInstance().Update();

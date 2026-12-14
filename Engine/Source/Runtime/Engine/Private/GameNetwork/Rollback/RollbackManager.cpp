@@ -10,6 +10,9 @@ namespace tomato {
     RollbackManager::RollbackManager() {
         timelines_.emplace_back(std::make_unique<SnapshotTimeline<CollisionContext>>());
 
+        timelines_.emplace_back(std::make_unique<SnapshotTimeline<ActiveTag>>());
+        registered_.insert(typeid(ActiveTag));
+
         timelines_.emplace_back(std::make_unique<SnapshotTimeline<TransformComponent>>());
         registered_.insert(typeid(TransformComponent));
 

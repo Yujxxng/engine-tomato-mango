@@ -1,10 +1,11 @@
 #include "GameNetwork/GameNetSession.h"
-#include "Network/ClientNetwork.h"
-
 #include "GameNetwork/Message/NetMessage.h"
 #include "GameNetwork/Message/InputMessage.h"
+#include "Network/ClientNetwork.h"
 
 #include "State/State.h"
+#include "ECS/Components/ActiveTag.h"
+#include "ECS/Components/Movement.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 
 namespace tomato
@@ -206,6 +207,13 @@ namespace tomato
 		return peers_[id].active;
 	}
 
+	bool GameNetSession::IsPlayerActiveAt(tomato::PlayerId id, int64_t tick) const
+	{
+		if (id >= MAX_MATCH_PLAYERS)
+			return true;
+		return tick < peers_[id].removeTick;
+	}
+
     void GameNetSession::RemovePlayer(const PlayerId id, const int64_t removeTick)
     {
         if (id >= MAX_MATCH_PLAYERS)
@@ -228,12 +236,30 @@ namespace tomato
         rollbackTick_ = std::min(rollbackTick_, removeTick);
     }
 
-    bool GameNetSession::IsPlayerActiveAt(tomato::PlayerId id, int64_t tick) const
-    {
-        if (id >= MAX_MATCH_PLAYERS)
-            return true;
-        return tick < peers_[id].removeTick;
-    }
+	void GameNetSession::DeactivateRemovedPlayers(const int64_t tick)
+	{
+		if (!state_)
+			return;
+
+		bool anyRemoved = false;
+		for (const auto& peer : peers_)
+			anyRemoved |= (peer.active && tick >= peer.removeTick);
+		if (!anyRemoved)
+			return;	// 제거된 플레이어 없으면 함수 종료
+
+		auto& reg = state_->GetRegistry();
+
+		std::vector<entt::entity> removed;
+		for (const auto& [e, controlled] : reg.view<ActiveTag, PlayerControlledComponent>().each())
+		{
+			if (!IsPlayerActiveAt(controlled.playerIdx, tick))
+				removed.push_back(e);
+		}
+
+		// 하위 계층의 ActiveTag는 ActiveTag가 떼어지며 호출된 OnActiveTagDestroyed에서 떨어짐
+		for (const entt::entity e : removed)
+			reg.remove<ActiveTag>(e);
+	}
 
 	void GameNetSession::StoreRemoteInput(const PlayerId id, const ActionSnapshot& input)
 	{

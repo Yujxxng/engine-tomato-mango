@@ -251,6 +251,7 @@ set(ENGINE_HEADERS
 		Source/Runtime/Engine/Public/GameNetwork/GameNetworkFwd.h
         Source/Runtime/Editor/Public/EditorEvents.h
 		Source/Runtime/Core/Public/Network/NetSerializableInt.h
+		Source/Runtime/Engine/Public/Resource/Resources.h
 )
 
 set(ENGINE_SOURCES

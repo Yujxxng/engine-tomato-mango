@@ -10,6 +10,8 @@
 #include "ECS/Components/Rollback.h"
 #include "ECS/Components/Transform.h"
 #include "ECS/Components/Collision.h"
+#include "ECS/Components/ActiveTag.h"
+#include "ECS/Components/Hierarchy.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 #include "Utils/Logger.h"
 
@@ -63,13 +65,14 @@ namespace tomato
     private:
         struct TimelineSlice
         {
-            uint32_t tick;
+            int64_t tick;
             std::vector<std::pair<entt::entity, Component>> data;
         };
 
         Timeline<TimelineSlice> data_;
     };
 
+    // Transform component
     template<>
     inline void SnapshotTimeline<TransformComponent>::Capture(entt::registry& reg, int64_t tick)
     {
@@ -88,6 +91,7 @@ namespace tomato
         }
     }
 
+    // Collider component
     template<>
     inline void SnapshotTimeline<ColliderComponent>::Capture(entt::registry& reg, int64_t tick)
     {
@@ -106,6 +110,71 @@ namespace tomato
         }
     }
 
+    // *--------------- Active tag
+    /**
+     * @brief Snapshot of ActiveTag presence for rollback entities and their descendants.
+     */
+    template<>
+    class SnapshotTimeline<ActiveTag> : public SnapshotTimelineBase
+    {
+    public:
+        void Rollback(entt::registry& reg, int64_t tick) override
+        {
+            const auto& slice = data_[tick];
+            if (slice.tick != tick)
+            {
+                TMT_WARN << "Rollback tick mismatch (requested: " << tick << ", stored: " << slice.tick;
+                return;
+            }
+
+            // ActiveTag를 뗄 때 하위 계층의 엔티티까지 전부 제거하기 때문에 remove, emplace 따로 순회
+            for (const auto& [e, active] : slice.states)
+            {
+                if (!active && reg.valid(e))
+                    reg.remove<ActiveTag>(e);
+            }
+
+            for (const auto& [e, active] : slice.states)
+            {
+                if (active && reg.valid(e) && !reg.all_of<ActiveTag>(e))
+                    reg.emplace<ActiveTag>(e);
+            }
+        }
+
+        void Capture(entt::registry& reg, int64_t tick) override
+        {
+            auto& slice = data_[tick];
+            slice.tick = tick;
+            slice.states.clear();
+
+            for (auto e : reg.view<RollbackEntityTag>())
+                CaptureHierarchyActiveStates(reg, e, slice.states);
+        }
+
+    private:
+        struct TimelineSlice
+        {
+            int64_t tick{-1};
+            std::vector<std::pair<entt::entity, bool>> states;
+        };
+
+        static void CaptureHierarchyActiveStates(entt::registry& reg, entt::entity e,
+            std::vector<std::pair<entt::entity, bool>>& out)
+        {
+            out.emplace_back(e, reg.all_of<ActiveTag>(e));
+
+            if (const auto* hierarchy = reg.try_get<HierarchyComponent>(e))
+            {
+                for (entt::entity child : hierarchy->children)
+                    CaptureHierarchyActiveStates(reg, child, out);
+            }
+        }
+
+        Timeline<TimelineSlice> data_;
+    };
+    // ---------------* Active tag
+
+    // *--------------- Collision context
     template<>
     class SnapshotTimeline<CollisionContext> : public SnapshotTimelineBase
     {
@@ -144,13 +213,15 @@ namespace tomato
     private:
         struct TimelineSlice
         {
-            uint32_t tick;
+            int64_t tick;
             std::vector<std::pair<ContactPair, ContactCache>> data;
         };
 
         Timeline<TimelineSlice> data_;
     };
+    // ---------------* Collision context
 
+    // *--------------- Entity pool
     template<EntityPoolTraits Traits>
     class SnapshotTimeline<EntityPool<Traits>> : public SnapshotTimelineBase
     {
@@ -204,6 +275,7 @@ namespace tomato
 
         Timeline<TimelineSlice> data_;
     };
+    // ---------------* Entity pool
 }
 
 #endif //MANGO_SNAPSHOTTIMELINE_H

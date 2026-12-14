@@ -82,6 +82,11 @@ namespace tomato
 		void DebugPrintInputStatus(int64_t currT) const;	// for packet-loss test
 
 		bool IsPeerInputActive(PlayerId id);
+		/**
+		 * @param tick 플레이어의 존재를 확인할 시점
+		 * @return 해당 플레이어가 존재하지 않으면 false, 그 외 모든 경우 true
+		 */
+		bool IsPlayerActiveAt(PlayerId id, int64_t tick) const;
 
         /**
          * 이탈한 원격 플레이어를 removeTick부터 제거
@@ -90,12 +95,11 @@ namespace tomato
          * @remark removeTick 이후 id의 입력은 실제 입력 유무와 상관없이 적용되지 않는다.
          */
         void RemovePlayer(PlayerId id, int64_t removeTick);
-
-        /**
-         * @param tick 플레이어의 존재를 확인할 시점
-         * @return 해당 플레이어가 존재하지 않으면 false, 그 외 모든 경우 true
-         */
-        bool IsPlayerActiveAt(PlayerId id, int64_t tick) const;
+		/**
+		 * 제거 틱이 지난 플레이어의 캐릭터 엔티티에서 ActiveTag를 제거
+		 * @param tick 시뮬레이션할 틱
+		 */
+		void DeactivateRemovedPlayers(int64_t tick);
 
 	private:
         static constexpr int64_t NOT_REMOVED = std::numeric_limits<int64_t>::max();
