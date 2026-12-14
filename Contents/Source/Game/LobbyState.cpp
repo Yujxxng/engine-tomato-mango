@@ -25,6 +25,7 @@
 #include "Prefab/UIPrefab.h"
 
 #include "GameState.h"
+#include "NetTest/NetTestState.h"
 
 REGISTER_STATE(LobbyState)
 
@@ -59,7 +60,8 @@ void LobbyState::Init()
 
 void LobbyState::Update()
 {
-	engine_.TryStartGame(std::make_unique<GameState>(engine_));
+	// engine_.TryStartGame(std::make_unique<GameState>(engine_));
+	engine_.TryStartGame(std::make_unique<NetTestState>(engine_));
 }
 
 void LobbyState::Exit()

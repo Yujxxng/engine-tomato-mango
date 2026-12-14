@@ -31,6 +31,8 @@ set(CONTENTS_SOURCES
 		Source/PlayTest/RenderTestState.cpp
 		Source/Input/GameInput.h
 		Source/Input/GameInput.cpp
+		Source/NetTest/NetTestState.h
+		Source/NetTest/NetTestState.cpp
 
 )
 
