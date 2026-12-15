@@ -210,6 +210,8 @@ namespace tomato
         {
             simCtx.tick = tc.GetTick();
 
+            UpdateLocalPlayerInputs(simCtx.tick);
+
             // GetSimulateNum()에서 이번 프레임에 시뮬레이션 할 시간을 미리 소비하므로,
             //  빠져나가면 남은 시간은 버려지기만 할 뿐, 프레임이 밀렸을 때처럼 몰아서 따라잡지 않음
             if (networkRuntime_.HasClient())
@@ -227,7 +229,6 @@ namespace tomato
                 }
                 TICK_LOG("\n *--------- " << simCtx.tick << " ---------*\n");
 
-                UpdateLocalPlayerInputs(simCtx.tick);
                 netSession_.PredictRemoteInputs(simCtx.tick);
                 netSession_.DeactivateRemovedPlayers(simCtx.tick);
             }
