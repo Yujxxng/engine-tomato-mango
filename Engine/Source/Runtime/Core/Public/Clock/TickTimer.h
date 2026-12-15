@@ -27,13 +27,13 @@ namespace tomato
         template<typename Rep, typename Period>
         void Add(std::chrono::duration<Rep, Period> adder)
         {
-            duration_ += std::chrono::duration_cast<Tick>(adder).count();
+            duration_ += std::chrono::duration_cast<TickDuration>(adder).count();
         }
 
         template<typename Rep, typename Period>
         void Subtract(std::chrono::duration<Rep, Period> adder)
         {
-            duration_ -= std::chrono::duration_cast<Tick>(adder).count();
+            duration_ -= std::chrono::duration_cast<TickDuration>(adder).count();
         }
 
     private:

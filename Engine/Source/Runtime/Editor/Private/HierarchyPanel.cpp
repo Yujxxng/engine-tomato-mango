@@ -1,4 +1,4 @@
-﻿#include "HierarchyPanel.h"
+#include "HierarchyPanel.h"
 
 #include "Services/Window.h"
 
@@ -70,12 +70,12 @@ namespace tomato
 
 			if (ImGui::CollapsingHeader(sceneName.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
 			{
-				auto view = editorCtx.currentState->GetRegistry().view<ActiveTag, RootEntityTag, NametagComponent>();
+				auto view = editorCtx.currentState->GetRegistry().view<ActiveTag, RootEntityTag, NametagComponent>(entt::exclude<EditorHiddenTag>);
 
 				for (auto [e, tag] : view.each())
 				{
-					if (editorCtx.currentState->GetRegistry().all_of<EditorHiddenTag>(e))
-						continue;
+					/*if (editorCtx.currentState->GetRegistry().all_of<EditorHiddenTag>(e))
+						continue;*/
 					DrawEntity(editorCtx, e);
 				}
 

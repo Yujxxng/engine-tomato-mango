@@ -20,7 +20,7 @@
 #include "Input/GameInput.h"
 #endif
 
-#define TOMATO_GREENTEA
+//#define TOMATO_GREENTEA
 
 using namespace tomato;
 
@@ -37,11 +37,11 @@ int main() {
 
     PathManager::SetProjectRoot(TMT_PROJECT_ROOT);
 
-    Engine engine(1920, 1080, "TOMATO", NetMode::NM_Client);
+    Engine engine(1920, 1080, "TOMATO");
     SetDefaultGameInput(engine, false);
 
 #if defined(TOMATO_GREENTEA)
-    engine.SetNextState(std::make_unique<LobbyState>(engine));
+    engine.SetNextState(std::make_unique<GameState>(engine));
 
 #else //TOMATO_GREENTEA
     engine.SetNextState(std::make_unique<LobbyState>(engine));

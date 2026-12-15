@@ -7,7 +7,7 @@ namespace tomato
 {
     template<typename T>
     concept NetSerializableInt = std::unsigned_integral<T> && !std::same_as<T, bool>;
-    // boolÀº uint8_t·Î Ä³½ºÆÃ
+    // boolì€ uint8_të¡œ ìºìŠ¤íŒ…
 }
 
 #endif //MANGO_NETSERIALIZABLEINT_H

@@ -16,10 +16,10 @@ namespace tomato
 
         adder_ += elapsed;
 
-        const int pending = static_cast<int>(std::chrono::duration_cast<Tick>(adder_).count());
+        const int pending = static_cast<int>(std::chrono::duration_cast<TickDuration>(adder_).count());
         const int simulateNum = std::min(pending, MAX_SIMULATION_NUM_PER_FRAME);
 
-        adder_ -= std::chrono::duration_cast<std::chrono::nanoseconds>(Tick{simulateNum});
+        adder_ -= std::chrono::duration_cast<std::chrono::nanoseconds>(TickDuration{simulateNum});
 
         if (discard && pending > MAX_SIMULATION_NUM_PER_FRAME)
             adder_ = std::chrono::nanoseconds::zero();
@@ -29,7 +29,7 @@ namespace tomato
 
     void TickClock::ResetTick(PassKey<Engine>)
     {
-        tick_ = Tick::zero();
+        tick_ = TickDuration::zero();
         start_ = std::chrono::steady_clock::now();
         adder_ = std::chrono::nanoseconds::zero();
     }

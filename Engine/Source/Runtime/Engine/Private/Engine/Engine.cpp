@@ -22,7 +22,7 @@
 
 namespace tomato
 {
-    Engine::Engine(const int width, const int height, const char* title, NetMode netMode)
+    Engine::Engine(const int width, const int height, const char* title)
         : window_(width, height, title)
         , input_(window_)
     {
@@ -141,27 +141,13 @@ namespace tomato
         nextState_ = std::move(newState);
     }
 
-    void Engine::TryStartGame(std::unique_ptr<State>&& newState)
+    void Engine::StartGame(std::unique_ptr<State>&& gameState)
     {
-        if (!networkRuntime_.HasClient())
+        if (!networkRuntime_.HasClient() || nextState_)
             return;
 
-        auto& network_ = networkRuntime_.Client().Network();
-        if (network_.GetNetState() == ClientNetworkState::NSS_Starting)
-        {
-            ServerTimeMs startTime = network_.GetLocalStartTime();
-            if (startTime == 0) return;
-            auto now = static_cast<ServerTimeMs>(
-                duration_cast<std::chrono::milliseconds>(
-                    std::chrono::steady_clock::now().time_since_epoch()).count());
-
-            if (static_cast<int32_t>(now - startTime) >= 0)
-            {
-                network_.SetNetState(ClientNetworkState::NSS_Playing);
-                SetNextState(std::move(newState));
-                std::cout << now << "\n##### Game Start #####\n\n";
-            }
-        }
+        networkRuntime_.Client().Network().BeginPlay();
+        SetNextState(std::move(gameState));
     }
 
     void Engine::ConnectInputChain()
@@ -212,6 +198,7 @@ namespace tomato
 
             // GetSimulateNum()에서 이번 프레임에 시뮬레이션 할 시간을 미리 소비하므로,
             //  빠져나가면 남은 시간은 버려지기만 할 뿐, 프레임이 밀렸을 때처럼 몰아서 따라잡지 않음
+            UpdateLocalPlayerInputs(simCtx.tick);
             if (networkRuntime_.HasClient())
             {
                 auto& netSession_ = networkRuntime_.Client().GameNet();
@@ -227,7 +214,6 @@ namespace tomato
                 }
                 TICK_LOG("\n *--------- " << simCtx.tick << " ---------*\n");
 
-                UpdateLocalPlayerInputs(simCtx.tick);
                 netSession_.PredictRemoteInputs(simCtx.tick);
                 netSession_.DeactivateRemovedPlayers(simCtx.tick);
             }

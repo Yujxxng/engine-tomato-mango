@@ -1,4 +1,4 @@
-﻿#include "Network/NetworkAPI.h"
+#include "Network/NetworkAPI.h"
 #include <iostream>
 
 namespace tomato
@@ -53,6 +53,12 @@ namespace tomato
 	bool NetworkAPI::IsClient() const
 	{
 		return rt_.HasClient();
+	}
+
+	bool NetworkAPI::IsGameStartReady() const
+	{
+		auto* n = Net();
+		return n && n->IsStartTimeReached();
 	}
 
 	bool NetworkAPI::IsPlaying() const

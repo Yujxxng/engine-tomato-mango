@@ -41,7 +41,7 @@ namespace tomato
 		std::cout << open_ << '\n';
 	}
 
-	void NetworkPanel::DrawNetworkModeButton()
+	void NetworkPanel::DrawNetworkModeButton(EditorContext& eCtx)
 	{
 		if (ImGui::Button("LAN Host (Server + Client)", ImVec2(200, 20)))
 		{
@@ -65,7 +65,7 @@ namespace tomato
 			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ false, server });
 		}
 	}
-	void NetworkPanel::DrawClientModeButton()
+	void NetworkPanel::DrawClientModeButton(EditorContext& eCtx)
 	{
 		// @TODO : show address
 		ImGui::Text("Client: address ="); ImGui::SameLine();
@@ -78,7 +78,7 @@ namespace tomato
 			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ client, false });
 		}
 	}
-	void NetworkPanel::DrawServerModeButton()
+	void NetworkPanel::DrawServerModeButton(EditorContext& eCtx)
 	{
 		ImGui::Text("Server: address ="); ImGui::SameLine();
 		ImGui::Text("localhost port ="); ImGui::SameLine();
@@ -89,7 +89,7 @@ namespace tomato
 			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ false, server });
 		}
 	}
-	void NetworkPanel::DrawHostModeButton()
+	void NetworkPanel::DrawHostModeButton(EditorContext& eCtx)
 	{
 		ImGui::Text("Server: port = ");
 		ImGui::SameLine();
