@@ -12,7 +12,7 @@ namespace tomato
         duration_ = goal_;
     }
 
-    bool TickTimer::IsTimeUp(int64_t curTick)
+    bool TickTimer::IsTimeUp(Tick curTick)
     {
         if (state_ == Running)
             Update(curTick);
@@ -26,7 +26,7 @@ namespace tomato
         return false;
     }
 
-    std::string TickTimer::GetString(int64_t curTick, bool padMinutes, bool showHours)
+    std::string TickTimer::GetString(Tick curTick, bool padMinutes, bool showHours)
     {
         Update(curTick);
 
@@ -51,13 +51,13 @@ namespace tomato
         return str;
     }
 
-    void TickTimer::Start(int64_t curTick)
+    void TickTimer::Start(Tick curTick)
     {
         state_ = Running;
         latest_ = curTick;
     }
 
-    void TickTimer::Pause(int64_t curTick)
+    void TickTimer::Pause(Tick curTick)
     {
         state_ = Paused;
         duration_ -= (curTick - latest_);

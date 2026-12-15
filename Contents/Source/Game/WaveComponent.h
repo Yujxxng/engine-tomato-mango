@@ -1,10 +1,11 @@
-﻿#ifndef MANGO_WAVECOMPONENT_H
+#ifndef MANGO_WAVECOMPONENT_H
 #define MANGO_WAVECOMPONENT_H
 
 #include <entt/entt.hpp>
 #include <glm/vec3.hpp>
 #include <stdint.h>
 #include <vector>
+#include "Simulation/Tick/TickFwd.h"
 
 namespace tomato
 {
@@ -17,7 +18,7 @@ namespace tomato
 		float speed;
 
 		glm::vec3 direction{ 0 };
-		int64_t startTick{ 0 };
+		Tick startTick{ 0 };
 
 		entt::entity owner{ entt::null };
 		std::vector<entt::entity> colliders;

@@ -215,14 +215,13 @@ namespace tomato
                 TICK_LOG("\n *--------- " << simCtx.tick << " ---------*\n");
             }
 
-<<<<<<< HEAD
+
             UpdateLocalPlayerInputs(simCtx.tick);
 
             if (networkRuntime_.HasClient())
             {
                 auto& netSession_ = networkRuntime_.Client().GameNet();
-=======
->>>>>>> yj
+
                 netSession_.PredictRemoteInputs(simCtx.tick);
                 netSession_.DeactivateRemovedPlayers(simCtx.tick);
             }

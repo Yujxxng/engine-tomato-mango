@@ -1,4 +1,4 @@
-﻿#include "WaveSystem.h"
+#include "WaveSystem.h"
 #include "ECS/Components/Components.h"
 #include "WaveComponent.h"
 #include "WavePool.h"
@@ -51,7 +51,7 @@ void WaveSystem::Update(SimContext& simCtx)
 				reg.ctx().get<WaveColliderPool>().Release(col);
 			//colTransform.SetPosition(wave.origin);
 
-			int64_t elapsed = simCtx.tick - wave.startTick; //최초 생성 후 지난 틱
+			Tick elapsed = simCtx.tick - wave.startTick; //최초 생성 후 지난 틱
 
 			glm::vec3 toTarget = targetTransform.GetWorldPosition() - wave.origin;
 			toTarget.y = 0.f;
@@ -89,7 +89,7 @@ void WaveSystem::Update(SimContext& simCtx)
 			//reg.ctx().get<WaveColliderPool>().Release(col);
 		//colTransform.SetPosition(wave.origin);
 
-			int64_t elapsed = simCtx.tick - wave.startTick; //최초 생성 후 지난 틱
+			Tick elapsed = simCtx.tick - wave.startTick; //최초 생성 후 지난 틱
 
 			glm::vec3 toTarget = targetTransform.GetWorldPosition() - wave.origin;
 			toTarget.y = 0.f;
@@ -129,7 +129,7 @@ void WaveSystem::Update(SimContext& simCtx)
 				waveManager->ReleaseCollider(reg, e);
 		}
 
-		int64_t elapsed = simCtx.tick - wave.startTick; //최초 생성 후 지난 틱
+		Tick elapsed = simCtx.tick - wave.startTick; //최초 생성 후 지난 틱
 
 		glm::vec3 toTarget = targetTransform.GetWorldPosition() - wave.origin;
 		toTarget.y = 0.f;
