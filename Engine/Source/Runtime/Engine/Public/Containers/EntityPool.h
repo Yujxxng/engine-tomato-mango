@@ -4,6 +4,7 @@
 #include <entt/entt.hpp>
 #include "ECS/Components/ActiveTag.h"
 #include "ECS/Components/EditorTag.h"
+#include "ECS/Components/Rollback.h"
 #include "Utils/PassKey.h"
 #include "Utils/Logger.h"
 #include "Prefab/Prefab.h"
@@ -51,7 +52,8 @@ namespace tomato
 	 * @warning 롤백은 해당 풀의 SnapshotTimeline을 등록해야 가능하다.
 	 *
 	 * @tparam Traits 엔티티의 구성과 초기화 방식을 정의하는 타입. 아래의 static 멤버를 제공해야 한다.
-	 * 엔티티에 기본으로 부착해야 하는 컴포넌트와 ActiveTag는 풀에서 관리한다.@n
+	 * 엔티티는 Prefab::CreateBaseEntity를 호출하여 생성한다.@n
+	 * NoSaveTag는 풀에서 부착하며, ActiveTag는 풀에서 관리한다.@n
 	 * 필수:
 	 * @code
 	 * static constexpr uint32_t N;
@@ -113,6 +115,7 @@ namespace tomato
 
 	private:
 		void CreateEntities(entt::registry& registry);
+        entt::entity CreatePooledEntity(entt::registry& registry, uint32_t idx);
 
 		std::array<_entityPoolDetail::Entry, Traits::N> entries_;
 
@@ -156,6 +159,11 @@ namespace tomato
 		}
 
 		_entityPoolDetail::Entry& entry = entries_[entryIdx->index];
+        if (entry.state == _entityPoolDetail::EntryState::Free)
+        {
+            TMT_DEBUG << "Attempt to release an entity that is already free.";
+            return false;
+        }
 		entry.state = _entityPoolDetail::EntryState::Free;
 		freeIndices_[freeEntityCount_++] = entryIdx->index;
 
@@ -166,10 +174,7 @@ namespace tomato
 			{
 				uint32_t idx = registry.get<EntryIndex>(entity).index;
 				registry.destroy(entry.entity);
-
-				entry.entity = Prefab::CreateBaseEntity(registry, false, true, Traits::Name);
-				Traits::Assemble(registry, entry.entity);
-				registry.emplace<EntryIndex>(entry.entity, idx);
+				entry.entity = CreatePooledEntity(registry, idx);
 			}
 		}
 
@@ -183,16 +188,24 @@ namespace tomato
 		for (auto& entry : entries_)
 		{
 			entry.state = _entityPoolDetail::EntryState::Free;
-
-			entry.entity = Prefab::CreateBaseEntity(registry, false, true, Traits::Name);
-			registry.emplace<EntryIndex>(entry.entity, idx);
-            registry.emplace<NoSaveTag>(entry.entity);
-            Traits::Assemble(registry, entry.entity);
+			entry.entity = CreatePooledEntity(registry, idx);
 
 			freeIndices_[idx] = idx;
 			++idx;
 		}
 	}
+
+    template<EntityPoolTraits Traits>
+    entt::entity EntityPool<Traits>::CreatePooledEntity(entt::registry& registry, uint32_t idx)
+    {
+        const entt::entity entity = Prefab::CreateBaseEntity(registry, false, true, Traits::Name);
+        registry.emplace<EntryIndex>(entity, idx);
+        registry.emplace<NoSaveTag>(entity);
+        registry.emplace<RollbackEntityTag>(entity);
+        Traits::Assemble(registry, entity);
+
+        return entity;
+    }
 }
 
 #endif // !MANGO_ENTITYPOOL_H

@@ -228,17 +228,14 @@ namespace tomato
     public:
         void Rollback(entt::registry& reg, int64_t tick) override
         {
+            auto* pool = reg.ctx().find<EntityPool<Traits>>();
+            if (!pool)
+                return;
+
             const int64_t storedTick = data_[tick].tick;
             if (storedTick != tick)
             {
                 TMT_WARN << "Rollback tick mismatch (requested: " << tick << ", stored: " << storedTick << ")";
-                return;
-            }
-            
-            auto* pool = reg.ctx().find<EntityPool<Traits>>();
-            if (!pool)
-            {
-                TMT_ERR << "This entity pool is not found in the registry context.";
                 return;
             }
 
@@ -252,10 +249,7 @@ namespace tomato
         {
             auto* pool = reg.ctx().find<EntityPool<Traits>>();
             if (!pool)
-            {
-                TMT_ERR << "This entity pool is not found in the registry context.";
                 return;
-            }
 
             auto& slice = data_[tick];
             slice.tick = tick;
