@@ -25,8 +25,8 @@ namespace tomato
         void ResetTick(PassKey<Engine>);
 
     private:
-        static constexpr Tick DT_{1};
-        Tick tick_{0};
+        static constexpr TickDuration DT_{1};
+        TickDuration tick_{0};
 
         std::chrono::nanoseconds adder_{0};
         std::chrono::steady_clock::time_point start_{};
