@@ -3,6 +3,7 @@
 
 #include <entt/entt.hpp>
 #include "ECS/Components/ActiveTag.h"
+#include "ECS/Components/EditorTag.h"
 #include "Utils/PassKey.h"
 #include "Utils/Logger.h"
 #include "Prefab/Prefab.h"
@@ -184,8 +185,9 @@ namespace tomato
 			entry.state = _entityPoolDetail::EntryState::Free;
 
 			entry.entity = Prefab::CreateBaseEntity(registry, false, true, Traits::Name);
-			Traits::Assemble(registry, entry.entity);
 			registry.emplace<EntryIndex>(entry.entity, idx);
+            registry.emplace<NoSaveTag>(entry.entity);
+            Traits::Assemble(registry, entry.entity);
 
 			freeIndices_[idx] = idx;
 			++idx;

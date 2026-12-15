@@ -33,8 +33,8 @@ void WaveColliderPoolTraits::Assemble(entt::registry& registry_, entt::entity e)
         GetAssetID(Shader::PrimitiveName),
         GetAssetID(Texture::PrimitiveName));
 
-    registry_.emplace<EditorHiddenTag>(e);
-    registry_.emplace<NoSaveTag>(e);
+//    registry_.emplace<EditorHiddenTag>(e);
+//    registry_.emplace<NoSaveTag>(e);
 
     registry_.emplace<ColliderComponent>(e, true);
     registry_.emplace<WaveColliderComponent>(e);
