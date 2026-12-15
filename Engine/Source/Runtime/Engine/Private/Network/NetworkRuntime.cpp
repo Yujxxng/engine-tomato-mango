@@ -38,6 +38,7 @@ namespace tomato
 			if (client_)
 			{
 				DisableClient();
+				netMode_ = NetMode::NM_Alone;
 				std::cout << "Disable Client applied.\n";
 			}
 		}
@@ -50,11 +51,13 @@ namespace tomato
 			if (enable && !server_)
 			{
 				EnableServer();
+				netMode_ = NetMode::NM_DedicatedServer;
 				std::cout << "Enable Server applied\n";
 			}
 			else if (!enable && server_)
 			{
 				DisableServer();
+				netMode_ = NetMode::NM_Alone;
 				std::cout << "Disable Server applied\n";
 			}
 		}
@@ -65,6 +68,7 @@ namespace tomato
 			if (!client_)
 			{
 				EnableClient(currentState);
+				netMode_ = NetMode::NM_Client;
 				std::cout << "Enable Client applied\n";
 			}
 		}
