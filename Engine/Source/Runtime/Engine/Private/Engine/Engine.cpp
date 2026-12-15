@@ -25,7 +25,6 @@ namespace tomato
     Engine::Engine(const int width, const int height, const char* title, NetMode netMode)
         : window_(width, height, title)
         , input_(window_)
-        , netMode_(netMode)
     {
         ConnectInputChain();
 
@@ -52,7 +51,7 @@ namespace tomato
         systemRegistry.RegisterEventCallbacks();
 
         TickClock tickClock;
-        TickPolicy tickPolicy{netMode_ == NetMode::NM_Alone ? TickPolicy::Discard : TickPolicy::Keep};
+        TickPolicy tickPolicy{ GetNetMode() == NetMode::NM_Alone ? TickPolicy::Discard : TickPolicy::Keep};
 
 #ifdef TOMATO_ENGINE
         RunMode runMode{RunMode::Editor};
@@ -122,7 +121,7 @@ namespace tomato
 
     LocalPlayer* Engine::AddLocalPlayer(int playerIdx)
     {
-        if (netMode_ == NetMode::NM_Client)
+        if (GetNetMode() == NetMode::NM_Client)
             return nullptr;
 
         if (playerIdx < 0 || playerIdx >= MAX_MATCH_PLAYERS)
@@ -200,7 +199,7 @@ namespace tomato
             localPlayer.playerInput.UpdateSnapshot(tick);
             currState_->SetPlayerInput(
                 tick, localPlayer.playerInput.GetSnapshot(),
-                netMode_ == NetMode::NM_Client ? networkRuntime_.Client().Network().GetMyPlayerID() : localPlayer.playerIdx);
+                GetNetMode() == NetMode::NM_Client ? networkRuntime_.Client().Network().GetMyPlayerID() : localPlayer.playerIdx);
         }
     }
 

@@ -84,9 +84,7 @@ namespace tomato
         std::unique_ptr<State> nextState_{nullptr};
         bool loaded{false};
 
-        //std::unique_ptr<NetSession> netSession_{nullptr};
-
-        NetMode netMode_;
+        //NetMode netMode_;
 
         void OnMatchEnded();
         std::function<std::unique_ptr<State>(Engine&)> lobbyFactory_;
