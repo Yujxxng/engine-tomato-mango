@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_NETWORKAPI_H
+#ifndef MANGO_NETWORKAPI_H
 #define MANGO_NETWORKAPI_H
 
 #include <string>
@@ -21,6 +21,7 @@ namespace tomato
 
 		// 상태 조회
 		bool IsClient() const;
+		bool IsGameStartReady() const;
 		bool IsPlaying() const;
 		PlayerId GetMyPlayerID() const;
 		ClientNetworkState GetState() const;

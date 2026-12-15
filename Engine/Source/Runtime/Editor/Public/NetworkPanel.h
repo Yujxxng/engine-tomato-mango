@@ -17,10 +17,10 @@ namespace tomato
 		void OnSetOpen(const Event::OnShowNetworkHUD& event);
 
 	private:
-		void DrawNetworkModeButton();
-		void DrawClientModeButton();
-		void DrawServerModeButton();
-		void DrawHostModeButton();
+		void DrawNetworkModeButton(EditorContext&);
+		void DrawClientModeButton(EditorContext&);
+		void DrawServerModeButton(EditorContext&);
+		void DrawHostModeButton(EditorContext&);
 
 	private:
 		bool client{ false };

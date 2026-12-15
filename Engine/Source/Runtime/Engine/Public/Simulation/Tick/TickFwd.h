@@ -6,7 +6,8 @@
 
 namespace tomato
 {
-    using Tick = std::chrono::duration<int64_t, std::ratio<1, FRAME_PER_SECOND>>;
+    using Tick = int64_t;
+    using TickDuration = std::chrono::duration<Tick, std::ratio<1, FRAME_PER_SECOND>>;
 
     enum class TickPolicy : uint8_t;
     class TickClock;

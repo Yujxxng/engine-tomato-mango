@@ -35,7 +35,7 @@ namespace tomato
     class Engine
     {
     public:
-        Engine(int width, int height, const char* title, NetMode netMode = NetMode::NM_Alone);
+        Engine(int width, int height, const char* title);
         ~Engine();
 
         void Run();
@@ -57,7 +57,7 @@ namespace tomato
         template<typename Component>
         void SetRollbackComponent();
 
-        void TryStartGame(std::unique_ptr<State>&& newState);
+        void StartGame(std::unique_ptr<State>&& gameState);
         void SetLobbyFactory(std::function<std::unique_ptr<State>(Engine&)> f) { lobbyFactory_ = std::move(f); }
 
         NetMode GetNetMode() { return networkRuntime_.GetMode(); }

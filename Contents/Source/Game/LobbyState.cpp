@@ -61,7 +61,8 @@ void LobbyState::Init()
 void LobbyState::Update()
 {
 	// engine_.TryStartGame(std::make_unique<GameState>(engine_));
-	engine_.TryStartGame(std::make_unique<NetTestState>(engine_));
+	if(engine_.Network().IsGameStartReady())
+		engine_.StartGame(std::make_unique<NetTestState>(engine_));
 }
 
 void LobbyState::Exit()

@@ -5,9 +5,9 @@ namespace tomato
     TickTimer::TickTimer(std::chrono::hours hr, std::chrono::minutes min, std::chrono::seconds sec)
     {
         goal_ +=
-                std::chrono::duration_cast<Tick>(hr).count() +
-                std::chrono::duration_cast<Tick>(min).count() +
-                std::chrono::duration_cast<Tick>(sec).count();
+                std::chrono::duration_cast<TickDuration>(hr).count() +
+                std::chrono::duration_cast<TickDuration>(min).count() +
+                std::chrono::duration_cast<TickDuration>(sec).count();
 
         duration_ = goal_;
     }
@@ -31,7 +31,7 @@ namespace tomato
         Update(curTick);
 
         std::string str;
-        std::chrono::hh_mm_ss view{Tick{duration_}};
+        std::chrono::hh_mm_ss view{TickDuration{duration_}};
 
         auto hr = view.hours().count();
         auto min = view.minutes().count();
@@ -74,9 +74,9 @@ namespace tomato
         if (state_ != Paused && state_ != Running)
         {
             goal_ +=
-                    std::chrono::duration_cast<Tick>(hr).count() +
-                    std::chrono::duration_cast<Tick>(min).count() +
-                    std::chrono::duration_cast<Tick>(sec).count();
+                    std::chrono::duration_cast<TickDuration>(hr).count() +
+                    std::chrono::duration_cast<TickDuration>(min).count() +
+                    std::chrono::duration_cast<TickDuration>(sec).count();
             Reset();
             return true;
         }

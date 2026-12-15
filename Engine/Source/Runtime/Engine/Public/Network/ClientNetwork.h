@@ -50,7 +50,8 @@ namespace tomato
         void LeaveMatch();
         void EndGame();
 
-        void SetNetState(ClientNetworkState state) { netState_ = state; }
+        bool IsStartTimeReached() const;
+        void BeginPlay();
 
         void NetThreadLoop();
         void ProcessQueuedUDPPacket();
@@ -80,13 +81,13 @@ namespace tomato
         uint16_t GetLocalUdpPort() { return static_cast<uint16_t>(driver_.GetPort()); }
         int GetPlayerCount() const { return static_cast<int>(peerConnected.size()); }
         ClientNetworkState GetNetState() const { return netState_; }
-        ServerTimeMs GetLocalStartTime() const { return localStartTime; }
         bool IsPlaying() const { return netState_ == ClientNetworkState::NSS_Playing && !pendingReset_; }
         std::vector<PeerInfo> GetPeerInfos() const;
 
         void SetGameNet(GameNetSession* gameNet) { gameNet_ = gameNet; }
 
     private:
+        void SetNetState(ClientNetworkState state) { netState_ = state; }
         void ResetMatchState();
         bool TryGetPeerPlayerID(const SocketAddress& addr, PlayerId& out) const;
 

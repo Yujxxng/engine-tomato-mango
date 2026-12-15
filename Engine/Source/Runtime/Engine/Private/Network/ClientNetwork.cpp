@@ -103,6 +103,24 @@ namespace tomato
         pendingReset_ = true;
     }
 
+    bool ClientNetwork::IsStartTimeReached() const
+    {
+        if (netState_ != ClientNetworkState::NSS_Starting || localStartTime == 0)
+            return false;
+
+        const auto now = static_cast<ServerTimeMs>(
+            duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now().time_since_epoch()).count());
+
+        return static_cast<int32_t>(now - localStartTime) >= 0;
+    }
+
+    void ClientNetwork::BeginPlay()
+    {
+        if (netState_ == ClientNetworkState::NSS_Starting)
+            netState_ = ClientNetworkState::NSS_Playing;
+    }
+
     // use network thread
     void ClientNetwork::NetThreadLoop()
     {
