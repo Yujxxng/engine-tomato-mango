@@ -33,6 +33,8 @@ set(CONTENTS_SOURCES
 		Source/Input/GameInput.cpp
 		Source/NetTest/NetTestState.h
 		Source/NetTest/NetTestState.cpp
+		Source/NetTest/TestItemPool.h
+		Source/NetTest/TestItemPool.cpp
 
 )
 
