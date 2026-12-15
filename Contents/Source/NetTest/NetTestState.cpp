@@ -1,6 +1,10 @@
 #include "NetTest/NetTestState.h"
+#include "NetTest/TestItemPool.h"
 #include "Engine/Engine.h"
 #include "ECS/Components/Components.h"
+#include "ECS/Entity/Hierarchy.h"
+#include "Collision/CollisionEvent.h"
+#include "Event/EventDispatcher.h"
 #include "Prefab/Prefab.h"
 #include "Utils/RegistryEntry.h"
 REGISTER_STATE(NetTestState)
@@ -54,10 +58,23 @@ void NetTestState::Init()
         const entt::entity character = CreatePlayerCharacter(id);
         EmplaceHierarchyNoSaveTag(registry_, character);
     }
+
+    //// 아이템 풀
+    TestItemPool::EmplaceInContext(registry_);
+    engine_.SetRollbackComponent<TestItemPool>();
+    
+    SpawnTestItems();
+
+    //// 충돌 이벤트 연결
+    EventDispatcher::GetInstance().Connect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
 }
 
 void NetTestState::Update() {}
-void NetTestState::Exit() {}
+
+void NetTestState::Exit()
+{
+    EventDispatcher::GetInstance().Disconnect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
+}
 
 void NetTestState::CreateDefaultEntities()
 {
@@ -88,4 +105,49 @@ entt::entity NetTestState::CreatePlayerCharacter(const PlayerId id)
     EmplaceHierarchyNoSaveTag(registry_, player);
 
     return player;
+}
+
+void NetTestState::SpawnTestItems()
+{
+    constexpr float FIRST_OFFSET = 1.5f;
+    constexpr float SPACING = 1.f;
+
+    auto& pool = registry_.ctx().get<TestItemPool>();
+    for (const PlayerSpawnSetting& spawn : PLAYER_SPAWN_SETTINGS)
+    {
+        const float dirX = spawn.position.x >= 0 ? 1.f : -1.f;
+        for (int i = 0; i < 3; ++i)
+        {
+            const float x = spawn.position.x + dirX * (FIRST_OFFSET + SPACING * i);
+            pool.Acquire(registry_, glm::vec3(x, -2.45f, spawn.position.z));
+        }
+    }
+}
+
+void NetTestState::OnTriggerEnter(const TriggerEnterEvent& event)
+{
+    entt::entity item = entt::null;
+    entt::entity other = entt::null;
+
+    if (registry_.all_of<TestItemTag>(event.a))
+    {
+        item = event.a;
+        other = event.b;
+    }
+    else if (registry_.all_of<TestItemTag>(event.b))
+    {
+        item = event.b;
+        other = event.a;
+    }
+    else
+        return;
+
+    if (!registry_.all_of<CharacterTag>(GetRootEntity(registry_, other)))
+        return;
+
+    if (!registry_.all_of<ActiveTag>(item))
+        return; // 중복 반납 막음
+
+    registry_.ctx().get<TestItemPool>().Release(registry_, item);
+    std::cout << "[NetTest] Item released (entity: " << entt::to_integral(item) << ")\n";
 }
