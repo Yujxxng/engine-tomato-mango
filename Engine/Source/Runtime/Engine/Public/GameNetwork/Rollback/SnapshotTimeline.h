@@ -22,17 +22,17 @@ namespace tomato
     public:
         virtual ~SnapshotTimelineBase() = default;
 
-        virtual void Rollback(entt::registry&, int64_t tick) = 0;
-        virtual void Capture(entt::registry&, int64_t tick) = 0;
+        virtual void Rollback(entt::registry&, Tick tick) = 0;
+        virtual void Capture(entt::registry&, Tick tick) = 0;
     };
 
     template<typename Component>
     class SnapshotTimeline : public SnapshotTimelineBase
     {
     public:
-        void Rollback(entt::registry& reg, int64_t tick) override
+        void Rollback(entt::registry& reg, Tick tick) override
         {
-            const int64_t storedTick = data_[tick].tick;
+            const Tick storedTick = data_[tick].tick;
             if (storedTick != tick)
             {
                 TMT_WARN << "Rollback tick mismatch (requested: " << tick << ", stored: " << storedTick << ")";
@@ -48,7 +48,7 @@ namespace tomato
             }
         }
 
-        void Capture(entt::registry& reg, int64_t tick) override
+        void Capture(entt::registry& reg, Tick tick) override
         {
             auto& slice = data_[tick];
 
@@ -65,7 +65,7 @@ namespace tomato
     private:
         struct TimelineSlice
         {
-            int64_t tick;
+            Tick tick{ -1 };
             std::vector<std::pair<entt::entity, Component>> data;
         };
 
@@ -74,7 +74,7 @@ namespace tomato
 
     // Transform component
     template<>
-    inline void SnapshotTimeline<TransformComponent>::Capture(entt::registry& reg, int64_t tick)
+    inline void SnapshotTimeline<TransformComponent>::Capture(entt::registry& reg, Tick tick)
     {
         auto& slice = data_[tick];
 
@@ -93,7 +93,7 @@ namespace tomato
 
     // Collider component
     template<>
-    inline void SnapshotTimeline<ColliderComponent>::Capture(entt::registry& reg, int64_t tick)
+    inline void SnapshotTimeline<ColliderComponent>::Capture(entt::registry& reg, Tick tick)
     {
         auto& slice = data_[tick];
 
@@ -118,7 +118,7 @@ namespace tomato
     class SnapshotTimeline<ActiveTag> : public SnapshotTimelineBase
     {
     public:
-        void Rollback(entt::registry& reg, int64_t tick) override
+        void Rollback(entt::registry& reg, Tick tick) override
         {
             const auto& slice = data_[tick];
             if (slice.tick != tick)
@@ -141,7 +141,7 @@ namespace tomato
             }
         }
 
-        void Capture(entt::registry& reg, int64_t tick) override
+        void Capture(entt::registry& reg, Tick tick) override
         {
             auto& slice = data_[tick];
             slice.tick = tick;
@@ -154,7 +154,7 @@ namespace tomato
     private:
         struct TimelineSlice
         {
-            int64_t tick{-1};
+            Tick tick{-1};
             std::vector<std::pair<entt::entity, bool>> states;
         };
 
@@ -179,9 +179,9 @@ namespace tomato
     class SnapshotTimeline<CollisionContext> : public SnapshotTimelineBase
     {
     public:
-        void Rollback(entt::registry& reg, int64_t tick) override
+        void Rollback(entt::registry& reg, Tick tick) override
         {
-            const int64_t storedTick = data_[tick].tick;
+            const Tick storedTick = data_[tick].tick;
             if (storedTick != tick)
             {
                 TMT_WARN << "Rollback tick mismatch (requested: " << tick << ", stored: " << storedTick << ")";
@@ -196,7 +196,7 @@ namespace tomato
                 contactPairs[pb.first] = pb.second;
         }
 
-        void Capture(entt::registry& reg, int64_t tick) override
+        void Capture(entt::registry& reg, Tick tick) override
         {
             auto& slice = data_[tick];
 
@@ -213,7 +213,7 @@ namespace tomato
     private:
         struct TimelineSlice
         {
-            int64_t tick;
+            Tick tick{ -1 };
             std::vector<std::pair<ContactPair, ContactCache>> data;
         };
 
@@ -226,13 +226,13 @@ namespace tomato
     class SnapshotTimeline<EntityPool<Traits>> : public SnapshotTimelineBase
     {
     public:
-        void Rollback(entt::registry& reg, int64_t tick) override
+        void Rollback(entt::registry& reg, Tick tick) override
         {
             auto* pool = reg.ctx().find<EntityPool<Traits>>();
             if (!pool)
                 return;
 
-            const int64_t storedTick = data_[tick].tick;
+            const Tick storedTick = data_[tick].tick;
             if (storedTick != tick)
             {
                 TMT_WARN << "Rollback tick mismatch (requested: " << tick << ", stored: " << storedTick << ")";
@@ -245,7 +245,7 @@ namespace tomato
             pool->freeEntityCount_ = slice.freeEntityCount;
         }
 
-        void Capture(entt::registry& reg, int64_t tick) override
+        void Capture(entt::registry& reg, Tick tick) override
         {
             auto* pool = reg.ctx().find<EntityPool<Traits>>();
             if (!pool)
@@ -261,7 +261,7 @@ namespace tomato
     private:
         struct TimelineSlice
         {
-            int64_t tick;
+            Tick tick{ -1 };
             std::array<_entityPoolDetail::Entry, Traits::N> entries;
             std::array<uint32_t, Traits::N> freeIndices;
             uint32_t freeEntityCount;

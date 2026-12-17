@@ -1,4 +1,4 @@
-﻿#include <limits>
+#include <limits>
 
 #include "GameNetwork/Message/InputMessage.h"
 
@@ -15,7 +15,7 @@ namespace tomato
 
         uint32_t ackNext = 0;
         reader.ReadInt(ackNext, uint32Max);
-        ackTick = static_cast<int64_t>(ackNext) - 1;  // +1 해서 전송되었기 때문에 -1로 복구
+        ackTick = static_cast<Tick>(ackNext) - 1;  // +1 해서 전송되었기 때문에 -1로 복구
 
         uint32_t start = 0;
         reader.ReadInt(start, uint32Max);

@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_EDITOR_H
+#ifndef MANGO_EDITOR_H
 #define MANGO_EDITOR_H
 
 #include <vector>
@@ -24,7 +24,7 @@ namespace tomato
 
 		void ShutdownImGui();
         void BeginFrame();
-        void Draw(uint64_t, State*, RunMode&);
+        void Draw(Tick, State*, RunMode&);
 
 		void EndFrame();
 

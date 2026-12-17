@@ -5,6 +5,7 @@
 #include <cstdint>
 #include "RingArray.h"
 #include "GameNetwork/Rollback/RollbackConfig.h"
+#include "Simulation/Tick/TickFwd.h"
 
 namespace tomato {
     /**
@@ -19,14 +20,14 @@ namespace tomato {
     class Timeline
     {
     public:
-        T& operator[](uint32_t tick) { return data_[tick]; }
-        const T& operator[](uint32_t tick) const { return data_[tick]; }
+        T& operator[](Tick tick) { return data_[tick]; }
+        const T& operator[](Tick tick) const { return data_[tick]; }
 
-        void SetData(uint32_t tick, const T& newData) { data_[tick] = newData; }
-        void SetData(uint32_t tick, T&& newData) { data_[tick] = std::move(newData); }
+        void SetData(Tick tick, const T& newData) { data_[tick] = newData; }
+        void SetData(Tick tick, T&& newData) { data_[tick] = std::move(newData); }
 
         template<typename... Args>
-        void EmplaceData(uint32_t tick, Args&&... args) { data_[tick] = T(std::forward<Args>(args)...); }
+        void EmplaceData(Tick tick, Args&&... args) { data_[tick] = T(std::forward<Args>(args)...); }
 
     private:
         RingArray<T, N> data_;

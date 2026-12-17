@@ -7,6 +7,7 @@
 #include "Input/ActionSnapshot.h"
 #include "Input/InputEventsFwd.h"
 #include "Input/InputFwd.h"
+#include "Simulation/Tick/TickFwd.h"
 
 namespace tomato
 {
@@ -25,7 +26,7 @@ namespace tomato
         void ClearMappings();
 
         /// 틱마다 한 번 호출해 ActionSnapshot을 갱신한다.
-        void UpdateSnapshot(int64_t tick);
+        void UpdateSnapshot(Tick tick);
         const ActionSnapshot& GetSnapshot() const { return curr_; }
 
         bool WasJustPressed(InputAction action) const;

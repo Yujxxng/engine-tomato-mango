@@ -1,10 +1,11 @@
-﻿#ifndef MANGO_SYSTEMUPDATECONTEXTS_H
+#ifndef MANGO_SYSTEMUPDATECONTEXTS_H
 #define MANGO_SYSTEMUPDATECONTEXTS_H
 
 #include <unordered_map>
 #include <entt/entt.hpp>
 #include <glm/vec3.hpp>
 #include "State/State.h"
+#include "Simulation/Tick/TickFwd.h"
 #include "Network/ClientNetwork.h"
 #include "Collision/CollisionFwd.h"
 #include "Collision/CollisionCache.h"
@@ -16,10 +17,10 @@ namespace tomato
 {
     struct SimContext
     {
-        SimContext(State* s, int64_t t) : state(s), tick(t) {}
+        SimContext(State* s, Tick t) : state(s), tick(t) {}
 
         State* state;
-        int64_t tick;
+        Tick tick;
     };
 
     struct CollisionContext

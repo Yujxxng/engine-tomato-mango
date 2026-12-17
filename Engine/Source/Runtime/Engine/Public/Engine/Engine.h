@@ -72,7 +72,7 @@ namespace tomato
         InputUI inputUI_;
 
         bool OnLocalPlayerKeyEvent(const KeyEvent& event);
-        void UpdateLocalPlayerInputs(int64_t tick);
+        void UpdateLocalPlayerInputs(Tick tick);
         std::vector<LocalPlayer> localPlayers_;
         CharacterInputActions characterInputActions_;   // for built-in CharacterMovementSystem
 
@@ -94,7 +94,7 @@ namespace tomato
         NetworkAPI networkApi_{ networkRuntime_ };
 
         void Rollback(SimContext& simCtx);
-        void Resimulate(SimContext& simCtx, uint32_t currT);
+        void Resimulate(SimContext& simCtx, Tick currT);
 
         void FixedUpdate(TickClock& tc, TickPolicy policy, SimContext& simCtx, RunMode mode);
         void Update(SimContext& simCtx, RunMode mode);

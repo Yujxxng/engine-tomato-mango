@@ -17,7 +17,7 @@ namespace tomato
     class TickClock
     {
     public:
-        [[nodiscard]] int64_t GetTick() const { return tick_.count(); }
+        [[nodiscard]] Tick GetTick() const { return tick_.count(); }
 
         int GetSimulateNum(TickPolicy policy);
 

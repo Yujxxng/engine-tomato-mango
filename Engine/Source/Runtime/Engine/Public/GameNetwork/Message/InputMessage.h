@@ -1,7 +1,8 @@
-﻿#ifndef MANGO_INPUT_MESSAGE_H
+#ifndef MANGO_INPUT_MESSAGE_H
 #define MANGO_INPUT_MESSAGE_H
 
 #include <array>
+#include "Simulation/Tick/TickFwd.h"
 #include "Network/NetworkFwd.h"
 #include "Network/NetTypes.h"
 #include "GameNetwork/Rollback/RollbackConfig.h"
@@ -34,11 +35,11 @@ namespace tomato
         PlayerId id{0};
 
         /// 송신 플레이어가 수신 플레이어의 입력을 빠짐없이 받은 마지막 틱 (ack)
-        int64_t ackTick{-1};
+        Tick ackTick{-1};
 
         std::array<ActionSnapshot, MAX_INPUTS_PER_MESSAGE> inputs;
         /// inputs[0]의 틱 (inputs[i]는 startTick + i의 틱)
-        int64_t startTick{0};
+        Tick startTick{0};
         /// inputs에 담긴 입력 수
         int count{0};
     };

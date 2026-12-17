@@ -1,4 +1,4 @@
-﻿#include "Server/MatchManager.h"
+#include "Server/MatchManager.h"
 #include <cstring>
 #include <chrono>
 #include "Network/NetBitWriter.h"
@@ -347,7 +347,7 @@ namespace tomato
 		return false;
 	}
 
-	void MatchManager::HandleTickReport(SessionId client, MatchId matchId, PlayerId leftId, int64_t tick)
+	void MatchManager::HandleTickReport(SessionId client, MatchId matchId, PlayerId leftId, Tick tick)
 	{
 		// 오래된 패킷 방어
 		auto ci = clientInfo_.find(client);
@@ -381,7 +381,7 @@ namespace tomato
 			return;
 
 		auto& m = mit->second; // activeMatches_
-		int64_t minTick = std::numeric_limits<int64_t>::max();
+		Tick minTick = std::numeric_limits<int64_t>::max();
 		bool allReported = true, any = false;
 
 		for (size_t i = 0; i < m.players.size(); ++i)
@@ -469,7 +469,7 @@ namespace tomato
 		activeMatches_.erase(it);
 	}
 
-	void MatchManager::SendTickSync(SessionId to, MatchId matchId, PlayerId leftId, int64_t minTick)
+	void MatchManager::SendTickSync(SessionId to, MatchId matchId, PlayerId leftId, Tick minTick)
 	{
 		RawBuffer buf{};
 		tomato::NetBitWriter writer{ &buf };

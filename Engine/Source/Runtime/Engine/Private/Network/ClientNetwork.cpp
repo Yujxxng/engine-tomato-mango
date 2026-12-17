@@ -463,7 +463,7 @@ namespace tomato
                 return;
             }
 
-            const int64_t lastPeerTick = gameNet_->GetConfirmedTick(*peerId);
+            const Tick lastPeerTick = gameNet_->GetConfirmedTick(*peerId);
 
             writer.WriteInt(matchID_, std::numeric_limits<MatchId>::max());
             writer.WriteInt(*peerId, std::numeric_limits<PlayerId>::max());
@@ -616,7 +616,7 @@ namespace tomato
         reader.ReadInt(readTickNext, std::numeric_limits<uint32_t>::max());
 
         // +1 하여 전송된 값을 -1 하여 복구
-        const int64_t minConfirmedTick = static_cast<int64_t>(readTickNext) - 1;
+        const Tick minConfirmedTick = static_cast<int64_t>(readTickNext) - 1;
 
         // 각각 유효한 값들인지 확인 후 사용
         std::cout << "[Peer Sync Packet] match: " << (int)readMatchId

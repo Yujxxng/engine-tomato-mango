@@ -29,7 +29,7 @@ namespace tomato
         pendingPressed_ = InputAction::None;
     }
 
-    void PlayerInput::UpdateSnapshot(int64_t tick)
+    void PlayerInput::UpdateSnapshot(Tick tick)
     {
         curr_.tick = tick;
         curr_.down = ComputeDown();

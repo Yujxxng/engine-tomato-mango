@@ -82,7 +82,7 @@ namespace tomato
 
             // *---------- Rollback and resimulate
             auto currT = tickClock.GetTick();
-            int64_t lateT;
+            Tick lateT;
             if (networkRuntime_.ShouldRollback(currT, lateT))
             {
                 // std::cout << "       Rollback " << lateT << "~" << currT << "\n";
@@ -178,7 +178,7 @@ namespace tomato
         return true;
     }
 
-    void Engine::UpdateLocalPlayerInputs(int64_t tick)
+    void Engine::UpdateLocalPlayerInputs(Tick tick)
     {
         for (auto& localPlayer : localPlayers_)
         {
@@ -204,7 +204,7 @@ namespace tomato
                 auto& netSession_ = networkRuntime_.Client().GameNet();
                 if (netSession_.ShouldStall(simCtx.tick))
                 {
-                    static int64_t lastPrintedStallTick = -1;
+                    static Tick lastPrintedStallTick = -1;
                     if (simCtx.tick != lastPrintedStallTick)
                     {
                         netSession_.DebugPrintInputStatus(simCtx.tick);
@@ -328,7 +328,7 @@ namespace tomato
         systemManager_.Update(TickPhase::PostUpdate, simCtx, RunMode::Rollback);
     }
 
-    void Engine::Resimulate(SimContext& simCtx, const uint32_t currT)
+    void Engine::Resimulate(SimContext& simCtx, const Tick currT)
     {
         while (simCtx.tick < currT)
         {
