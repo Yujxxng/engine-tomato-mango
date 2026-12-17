@@ -79,7 +79,7 @@ namespace tomato
 		return client_ ? client_->Network().GetMyPlayerID() : 0;
 	}
 
-	void NetworkRuntime::ProcessOutgoingMessages(int64_t tick)
+	void NetworkRuntime::ProcessOutgoingMessages(Tick tick)
 	{
 		if (!client_) return;
 		if (client_->Network().IsPlaying())
@@ -94,7 +94,7 @@ namespace tomato
 		client_->Rollback().Capture(simCtx);
 	}
 
-	bool NetworkRuntime::ShouldRollback(uint64_t currT, int64_t& outLateT)
+	bool NetworkRuntime::ShouldRollback(Tick currT, Tick& outLateT)
 	{
 		if (!client_) return false; // alone 모드일 때
 

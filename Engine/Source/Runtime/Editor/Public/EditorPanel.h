@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_EDITORPANEL_H
+#ifndef MANGO_EDITORPANEL_H
 #define MANGO_EDITORPANEL_H
 
 #include <filesystem>
@@ -11,7 +11,7 @@ namespace tomato
 	struct EditorContext
 	{
 		Engine* engine_;
-        uint64_t tick;
+		Tick tick;
 
 		State* currentState;
 		entt::entity selectedEntity;

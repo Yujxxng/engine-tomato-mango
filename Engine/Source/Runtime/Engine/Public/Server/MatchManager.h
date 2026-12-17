@@ -5,7 +5,7 @@
 #include <queue>
 #include <vector>
 #include "Containers/SPSCQueue.h"
-
+#include "Simulation/Tick/TickFwd.h"
 #include "Network/PacketTypes.h"
 #include "Match.h"
 
@@ -30,13 +30,13 @@ namespace tomato
 		void HandleLeave(SessionId client, MatchId matchId);
 		void HandleDisconnect(SessionId client);
 		bool MarkPlayer(SessionId client, MatchId matchId, MatchPlayerState state); // activeMatches의 client state를 갱신
-		void HandleTickReport(SessionId client, MatchId matchId, PlayerId leftId, int64_t tick);
+		void HandleTickReport(SessionId client, MatchId matchId, PlayerId leftId, Tick tick);
 		void TryFinishTickRound(MatchId matchId, PlayerId leftId, bool force);
 
 		void SendCancelResult(SessionId to, bool result);
 		void SendPeerStatus(SessionId to, MatchId matchId, uint8_t targetPlayerId, PeerState peerState);
 		void FinishIfDone(MatchId matchId); // 끝난 게임 정리
-		void SendTickSync(SessionId to, MatchId matchId, PlayerId leftId, int64_t minTick);
+		void SendTickSync(SessionId to, MatchId matchId, PlayerId leftId, Tick minTick);
 
 		void UpdateTickRounds(float dt);
 

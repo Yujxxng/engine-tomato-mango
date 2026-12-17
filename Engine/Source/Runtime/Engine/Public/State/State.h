@@ -1,4 +1,4 @@
-﻿#ifndef MANGO_STATE_H
+#ifndef MANGO_STATE_H
 #define MANGO_STATE_H
 
 #include <array>
@@ -7,6 +7,7 @@
 #include <entt/entity/registry.hpp>
 #include "State/StateFwd.h"
 #include "Services/ServiceFwd.h"
+#include "Simulation/Tick/TickFwd.h"
 #include "Resource/ResourceFwd.h"
 #include "Serialization/UUID.h"
 #include "Engine/TomatoFwd.h"
@@ -36,7 +37,7 @@ namespace tomato
         PlayerInputTimelines& GetPlayerInputTimelines() { return playerInputs_; }
         const CharacterInputActions& GetCharacterInputActions() const;
 
-        void SetPlayerInput(int64_t tick, ActionSnapshot input, int playerID);
+        void SetPlayerInput(Tick tick, ActionSnapshot input, int playerID);
 
     protected:
         Engine& engine_;

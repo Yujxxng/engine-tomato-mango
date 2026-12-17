@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include "Input/InputAction.h"
+#include "Simulation/Tick/TickFwd.h"
 
 namespace tomato {
     /**
@@ -14,7 +15,7 @@ namespace tomato {
     struct ActionSnapshot
     {
         /// Simulation tick this snapshot belongs to.
-        int64_t tick{0};
+        Tick tick{0};
 
         /// Bits currently held down.
         /// 현재 누르고 있는 액션. (언제부터 눌려있었는지는 무관)

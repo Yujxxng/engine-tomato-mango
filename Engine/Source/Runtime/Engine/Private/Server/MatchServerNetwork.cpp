@@ -9,6 +9,7 @@
 #include "Network/NetBitWriter.h"
 #include "Server/SessionManager.h"
 #include "Server/MatchManager.h"
+#include "Simulation/Tick/TickFwd.h"
 
 namespace tomato
 {
@@ -160,7 +161,7 @@ namespace tomato
 			reader.ReadInt(matchId, std::numeric_limits<uint16_t>::max());
 			reader.ReadInt(target, std::numeric_limits<uint8_t>::max());
 			reader.ReadInt(tickNext, std::numeric_limits<uint32_t>::max());
-            const int64_t tick = static_cast<int64_t>(tickNext) - 1;    // +1 하여 전송된 값 복구
+            const Tick tick = static_cast<Tick>(tickNext) - 1;    // +1 하여 전송된 값 복구
 			MatchRequestQueue.Emplace(client, addr, name, matchId, MatchRequestAction::TickReport, target, tick);
 			break;
 		}

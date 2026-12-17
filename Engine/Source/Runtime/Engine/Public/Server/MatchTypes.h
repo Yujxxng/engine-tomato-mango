@@ -5,6 +5,7 @@
 #include <vector>
 #include <unordered_map>
 
+#include "Simulation/Tick/TickFwd.h"
 #include "Network/TCPSocket.h"
 #include "Network/PacketTypes.h"
 
@@ -46,7 +47,7 @@ namespace tomato
 
 		// TickReport 용
 		PlayerId targetPlayerId{ 0 }; 
-		int64_t tick{ -1 };
+		Tick tick{ -1 };
 	};
 
 	struct SendRequestCommand
@@ -103,7 +104,7 @@ namespace tomato
 	{
 		// 누가 어떤 tick을 보고했는지
 		// 첫 report만 인정하기 위해 try_emplace 사용
-		std::unordered_map<SessionId, int64_t> reports;
+		std::unordered_map<SessionId, Tick> reports;
 		float elapsed{ 0.f };	// 타임아웃 확인
 	};
 

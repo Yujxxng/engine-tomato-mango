@@ -2,12 +2,13 @@
 #define MANGO_PENDINGDESTROY_H
 
 #include <cstdint>
+#include "Simulation/Tick/TickFwd.h"
 
 namespace tomato
 {
     struct PendingDestroyComponent
     {
-        uint64_t destroyed;
+        Tick destroyed;
     };
 }
 

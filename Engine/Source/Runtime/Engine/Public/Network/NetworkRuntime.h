@@ -33,9 +33,9 @@ namespace tomato
 		}
 
 		PlayerId GetMyPlayerID();
-		void ProcessOutgoingMessages(int64_t tick);
+		void ProcessOutgoingMessages(Tick tick);
 		void OnStateChanged(State* state, SimContext& simCtx);
-		bool ShouldRollback(uint64_t currT, int64_t& outLateT);
+		bool ShouldRollback(Tick currT, Tick& outLateT);
 		void CaptureSnapshot(SimContext& ctx);
 		void RollBack(SimContext& ctx);
 

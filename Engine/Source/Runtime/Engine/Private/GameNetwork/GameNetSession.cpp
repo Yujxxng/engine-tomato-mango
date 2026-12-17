@@ -18,7 +18,7 @@ namespace tomato
 
 	GameNetSession::GameNetSession(State* state) : state_(state) {}
 
-	void GameNetSession::BeginMatch(const int64_t startTick)
+	void GameNetSession::BeginMatch(const Tick startTick)
 	{
 		for (auto& peer : peers_)
 			peer.active = false;
@@ -74,7 +74,7 @@ namespace tomato
 			StoreRemoteInput(inputCmd.id, inputCmd.inputs[i]);
 	}
 
-	void GameNetSession::PredictRemoteInputs(const int64_t tick)
+	void GameNetSession::PredictRemoteInputs(const Tick tick)
 	{
 		if (!state_)
 			return;
@@ -105,7 +105,7 @@ namespace tomato
 		}
 	}
 
-	void GameNetSession::SendLocalInput(const int64_t tick)
+	void GameNetSession::SendLocalInput(const Tick tick)
 	{
 		if (!state_ || !network_ || !network_->IsPlaying())
 			return;
@@ -129,7 +129,7 @@ namespace tomato
 				continue;
 
 			// 상대가 받지 못한 틱부터 최신 틱까지 (payload 한도 내에서)
-			const int64_t start = std::max(peer.ackedTick + 1, tick - MAX_INPUTS_PER_MESSAGE + 1);
+			const Tick start = std::max(peer.ackedTick + 1, tick - MAX_INPUTS_PER_MESSAGE + 1);
 			if (start > peer.ackedTick + 1)
 			{
 				TMT_WARN << "Unacked inputs exceed message capacity (player: " << id
@@ -140,7 +140,7 @@ namespace tomato
 			inputCmd.ackTick = peer.confirmedTick;
 			inputCmd.startTick = start;
 			inputCmd.count = 0;
-			for (int64_t t = start; t <= tick; ++t)
+			for (Tick t = start; t <= tick; ++t)
 			{
 				const auto& input = myTimeline[t];
 				if (input.tick != t)
@@ -156,9 +156,9 @@ namespace tomato
 		}
 	}
 
-	int64_t GameNetSession::GetConfirmedTick() const
+	Tick GameNetSession::GetConfirmedTick() const
 	{
-		int64_t confirmed = std::numeric_limits<int64_t>::max();
+		Tick confirmed = std::numeric_limits<int64_t>::max();
 		for (const auto& peer : peers_)
 		{
 			if (peer.active && peer.removeTick == NOT_REMOVED)
@@ -167,7 +167,7 @@ namespace tomato
 		return confirmed;
 	}
 
-	int64_t GameNetSession::GetConfirmedTick(PlayerId playerId) const
+	Tick GameNetSession::GetConfirmedTick(PlayerId playerId) const
 	{
 		if (playerId < 0 || MAX_MATCH_PLAYERS <= playerId)
 			return -1;
@@ -175,12 +175,12 @@ namespace tomato
 		return peers_[playerId].confirmedTick;
 	}
 
-	bool GameNetSession::ShouldStall(const int64_t tick) const
+	bool GameNetSession::ShouldStall(const Tick tick) const
 	{
 		return tick - GetConfirmedTick() > MAX_ROLLBACK_TICKS;
 	}
 
-	void GameNetSession::DebugPrintInputStatus(const int64_t currT) const
+	void GameNetSession::DebugPrintInputStatus(const Tick currT) const
 	{
 		std::cout << "[Stall] tick " << currT << " confirmed " << GetConfirmedTick() << "\n";
 		for (PlayerId id = 0; id < MAX_MATCH_PLAYERS; ++id)
@@ -190,7 +190,7 @@ namespace tomato
 				continue;
 
 			std::cout << " player " << int(id) << " confirmed " << peer.confirmedTick << " | received after: ";
-			for (int64_t t = peer.confirmedTick + 1; t <= peer.confirmedTick + ROLLBACK_WINDOW; ++t)
+			for (Tick t = peer.confirmedTick + 1; t <= peer.confirmedTick + ROLLBACK_WINDOW; ++t)
 			{
 				if (IsReceived(peer, t))
 					std::cout << " " << t;
@@ -207,14 +207,14 @@ namespace tomato
 		return peers_[id].active;
 	}
 
-	bool GameNetSession::IsPlayerActiveAt(tomato::PlayerId id, int64_t tick) const
+	bool GameNetSession::IsPlayerActiveAt(tomato::PlayerId id, Tick tick) const
 	{
 		if (id >= MAX_MATCH_PLAYERS)
 			return true;
 		return tick < peers_[id].removeTick;
 	}
 
-    void GameNetSession::RemovePlayer(const PlayerId id, const int64_t removeTick)
+    void GameNetSession::RemovePlayer(const PlayerId id, const Tick removeTick)
     {
         if (id >= MAX_MATCH_PLAYERS)
             return;
@@ -264,7 +264,7 @@ namespace tomato
 	void GameNetSession::StoreRemoteInput(const PlayerId id, const ActionSnapshot& input)
 	{
 		auto& peer = peers_[id];
-		const int64_t tick = input.tick;
+		const Tick tick = input.tick;
 
 		// 이미 확정된 입력
 		if (tick <= peer.confirmedTick)
@@ -304,7 +304,7 @@ namespace tomato
 	{
 		auto& peer = peers_[id];
 
-		int64_t next = peer.confirmedTick + 1;
+		Tick next = peer.confirmedTick + 1;
 		while (IsReceived(peer, next))
 			++next;
 
@@ -315,13 +315,13 @@ namespace tomato
 		peer.confirmedInput = state_->GetPlayerInputTimelines()[id][peer.confirmedTick];
 	}
 
-	ActionSnapshot GameNetSession::FindLatestReceivedInput(const PlayerId id, const int64_t tick) const
+	ActionSnapshot GameNetSession::FindLatestReceivedInput(const PlayerId id, const Tick tick) const
 	{
 		const auto& peer = peers_[id];
 		const auto& timeline = state_->GetPlayerInputTimelines()[id];
 
 		// confirmed tick보다 더 후에 도착한 실제 입력이 있으면 그 입력을 반환
-		for (int64_t t = tick - 1; t > peer.confirmedTick; --t)
+		for (Tick t = tick - 1; t > peer.confirmedTick; --t)
 		{
 			if (IsReceived(peer, t))
 				return timeline[t];
