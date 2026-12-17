@@ -1,4 +1,4 @@
-﻿#include "ECS/SystemFramework/SystemRegistry.h"
+#include "ECS/SystemFramework/SystemRegistry.h"
 #include "ECS/SystemFramework/SystemManager.h"
 #include "ECS/SystemFramework/ChangeRunModeEvent.h"
 #include "ECS/Systems/Systems.h"
@@ -79,7 +79,7 @@ namespace tomato
 
     void SystemRegistry::RegisterEventCallbacks()
     {
-        auto& eventDispatcher = EventDispatcher::GetInstance();
+        auto& eventDispatcher = EventDispatcher::Simulation();
         eventDispatcher.Connect<CollisionEnterEvent>();
         eventDispatcher.Connect<CollisionStayEvent>();
         eventDispatcher.Connect<CollisionExitEvent>();
@@ -91,10 +91,10 @@ namespace tomato
         eventDispatcher.Connect<TriggerEnterEvent, &CharacterMovement::OnTriggerEnter_UpdateMovementMode>();
         eventDispatcher.Connect<TriggerExitEvent, &CharacterMovement::OnTriggerExit_UpdateMovementMode>();
 
-        eventDispatcher.Connect<ChangeRunModeEvent>();
-
         eventDispatcher.Connect<LandingEvent>();
         eventDispatcher.Connect<ChangeMovementModeEvent>();
+
+        EventDispatcher::Frame().Connect<ChangeRunModeEvent>();
     }
 
     void SystemRegistry::RegisterFactory(TickPhase phase, RunMode mode, SystemFactory&& factory)

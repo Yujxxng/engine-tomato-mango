@@ -54,7 +54,7 @@ namespace tomato
 
         auto& registry = simCtx.state->GetRegistry();
         auto& contactCache = registry.ctx().get<CollisionContext>().cacheMap;
-        auto& eventDispatcher = EventDispatcher::GetInstance();
+        auto& eventDispatcher = EventDispatcher::Simulation();
 
         // Check contact pair candidates
         for (const auto& candidate : candidates_)
@@ -125,13 +125,13 @@ namespace tomato
                     {
                         COL_DETECT_LOG("      TRG EXIT  " << it->first);
 
-                        EventDispatcher::GetInstance().Enqueue(TriggerExitEvent{ it->first.a, it->first.b, &registry });
+                        EventDispatcher::Simulation().Enqueue(TriggerExitEvent{ it->first.a, it->first.b, &registry });
                     }
                     else
                     {
                         COL_DETECT_LOG("      COL EXIT  " << it->first);
 
-                        EventDispatcher::GetInstance().Enqueue(CollisionExitEvent{ it->first.a, it->first.b, &registry });
+                        EventDispatcher::Simulation().Enqueue(CollisionExitEvent{ it->first.a, it->first.b, &registry });
                     }
                 }
 
@@ -256,7 +256,7 @@ namespace tomato
 
     void CollisionSystem::UpdateCollisionEvents()
     {
-        auto& eventDispatcher = EventDispatcher::GetInstance();
+        auto& eventDispatcher = EventDispatcher::Simulation();
         eventDispatcher.Update<CollisionEnterEvent>();
         eventDispatcher.Update<CollisionStayEvent>();
         eventDispatcher.Update<CollisionExitEvent>();

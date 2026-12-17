@@ -30,7 +30,7 @@ namespace tomato::CharacterMovement
 
         if (move1 && vel1 && col1.trigger && !col2.trigger)
         {
-            EventDispatcher::GetInstance().Enqueue(
+            EventDispatcher::Simulation().Enqueue(
                     LandingEvent{
                         root1, event.reg, event.reg->get<TransformComponent>(root1).GetWorldPosition(),
                         JUMP_COUNT_MAX - move1->jumpCnt, event.reg->all_of<CharacterTag>(root2)});
@@ -39,7 +39,7 @@ namespace tomato::CharacterMovement
 
         if (move2 && vel2 && col2.trigger && !col1.trigger)
         {
-            EventDispatcher::GetInstance().Enqueue(
+            EventDispatcher::Simulation().Enqueue(
                     LandingEvent{
                         root2, event.reg, event.reg->get<TransformComponent>(root2).GetWorldPosition(),
                         JUMP_COUNT_MAX - move2->jumpCnt, event.reg->all_of<CharacterTag>(root1)});
@@ -121,7 +121,7 @@ namespace tomato::CharacterMovement
             break;
         }
 
-        EventDispatcher::GetInstance().Enqueue(
+        EventDispatcher::Simulation().Enqueue(
                 ChangeMovementModeEvent{
                     e, &reg, mode});
     }

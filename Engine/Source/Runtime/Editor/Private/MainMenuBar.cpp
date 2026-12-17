@@ -1,4 +1,4 @@
-﻿#include "MainMenuBar.h"
+#include "MainMenuBar.h"
 
 #include <iostream>
 #include <string>
@@ -93,7 +93,7 @@ namespace tomato
 		if (ImGui::BeginMenu("View"))
 		{
 			if (ImGui::MenuItem("NetworkHUD", NULL, &showNetworkHUD))
-				EventDispatcher::GetInstance().Enqueue(Event::OnShowNetworkHUD{ showNetworkHUD });
+				EventDispatcher::Frame().Enqueue(Event::OnShowNetworkHUD{ showNetworkHUD });
 				
 			ImGui::EndMenu();
 		}
@@ -165,7 +165,7 @@ namespace tomato
 		ImGui::EndDisabled();
 
         if (preMode != mode)
-            EventDispatcher::GetInstance().Enqueue(ChangeRunModeEvent{mode});
+            EventDispatcher::Frame().Enqueue(ChangeRunModeEvent{mode});
 	}
 
 	void MainMenuBar::NewScene(EditorContext& eCtx)
@@ -205,7 +205,7 @@ namespace tomato
 			if (!runtimePath.empty())
 			{
 				FileUtils::CopyAsset(path.value(), runtimePath, std::filesystem::copy_options::overwrite_existing);
-				EventDispatcher::GetInstance().Enqueue(Event::ChangeStateRequest{runtimePath});
+				EventDispatcher::Frame().Enqueue(Event::ChangeStateRequest{runtimePath});
 
 				eCtx.currentScenePath = path.value();
 				eCtx.currentSceneRuntimePath = runtimePath;
@@ -272,7 +272,7 @@ namespace tomato
 		auto& path = eCtx.currentScenePath;
 		if (!path.empty())
 		{
-			EventDispatcher::GetInstance().Enqueue(Event::ChangeStateRequest{ path });
+			EventDispatcher::Frame().Enqueue(Event::ChangeStateRequest{ path });
 			//eCtx.engine_->GetSerializer().LoadState(*eCtx.engine_, path.string().c_str());
 			/*Serialization::LoadStateScene(
 				eCtx.currentState,

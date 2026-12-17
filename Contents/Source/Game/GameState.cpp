@@ -1,4 +1,4 @@
-﻿#include "GameState.h"
+#include "GameState.h"
 #include "Engine/Engine.h"
 #include "Resource/AssetRegistry.h"
 #include "Resource/Audio/Audio.h"
@@ -96,7 +96,7 @@ void GameState::Init()
     engine_.collisionLayerMtx_.SetCollisionLayer(CollisionLayer::Wave1, CollisionLayer::Wave2, true);
 
 
-    auto& eventDispatcher = EventDispatcher::GetInstance();
+    auto& eventDispatcher = EventDispatcher::Simulation();
     eventDispatcher.Connect<TriggerEnterEvent, &OnTriggerEnter>();
 //    eventDispatcher.Connect<TriggerExitEvent, &OnTriggerExit>();
     eventDispatcher.Connect<WaveCollisionEvent, &OnWaveCollision>();
@@ -127,9 +127,9 @@ void GameState::OnTriggerEnter(const tomato::TriggerEnterEvent& event) {
     entt::entity b = GetRootEntity(event.reg, event.b);
 
     if (event.reg->all_of<WaveColliderTag>(b))
-        EventDispatcher::GetInstance().Enqueue(WaveCollisionEvent{a, event.reg});
+        EventDispatcher::Simulation().Enqueue(WaveCollisionEvent{a, event.reg});
     else if (event.reg->all_of<WaveColliderTag>(a))
-        EventDispatcher::GetInstance().Enqueue(WaveCollisionEvent{b, event.reg});
+        EventDispatcher::Simulation().Enqueue(WaveCollisionEvent{b, event.reg});
 
     entt::entity root1 = GetRootEntity(event.reg, event.a);
     entt::entity root2 = GetRootEntity(event.reg, event.b);

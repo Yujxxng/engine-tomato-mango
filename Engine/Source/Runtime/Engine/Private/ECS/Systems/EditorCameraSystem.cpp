@@ -17,7 +17,7 @@ namespace tomato
 {
     EditorCameraSystem::EditorCameraSystem()
     {
-        EventDispatcher::GetInstance().Connect<ChangeRunModeEvent, &EditorCameraSystem::OnChangeRunMode>(*this);
+        EventDispatcher::Frame().Connect<ChangeRunModeEvent, &EditorCameraSystem::OnChangeRunMode>(*this);
     }
 
     void EditorCameraSystem::Update(SimContext& simCtx)

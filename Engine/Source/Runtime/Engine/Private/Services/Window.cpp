@@ -65,7 +65,7 @@ namespace tomato
         glfwMakeContextCurrent(handle_);
 
         glfwSetFramebufferSizeCallback(handle_, OnFramebufferSizeChanged);
-        EventDispatcher::GetInstance().Connect<ChangeFramebufferSizeEvent>();
+        EventDispatcher::Frame().Connect<ChangeFramebufferSizeEvent>();
 
         // [GLAD] load all OpenGL function pointers
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
@@ -150,7 +150,7 @@ namespace tomato
 
         glViewport(0, 0, width, height);
 
-        EventDispatcher::GetInstance().Enqueue(ChangeFramebufferSizeEvent{width, height});
+        EventDispatcher::Frame().Enqueue(ChangeFramebufferSizeEvent{width, height});
     }
 
     void Window::RecoverLostKeyRelease() const

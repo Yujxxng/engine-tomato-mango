@@ -35,13 +35,15 @@ namespace tomato
 
         editor_.InitImGui(window_.GetHandle(), this);
 
-        EventDispatcher::GetInstance().Connect<Event::ChangeStateRequest, &Engine::OnChangeStateRequest>(*this);
-        EventDispatcher::GetInstance().Connect<Event::NetworkModeRequest, &Engine::OnNetworkModeRequest>(*this);
+        EventDispatcher::Frame().Connect<Event::ChangeStateRequest, &Engine::OnChangeStateRequest>(*this);
+        EventDispatcher::Frame().Connect<Event::NetworkModeRequest, &Engine::OnNetworkModeRequest>(*this);
     }
 
     Engine::~Engine()
     {
         editor_.ShutdownImGui();
+        EventDispatcher::Frame().Disconnect<Event::ChangeStateRequest, &Engine::OnChangeStateRequest>(*this);
+        EventDispatcher::Frame().Disconnect<Event::NetworkModeRequest, &Engine::OnNetworkModeRequest>(*this);
     }
 
     void Engine::Run()
@@ -70,6 +72,7 @@ namespace tomato
             if (nextState_)
                 ChangeState(tickClock);
 
+            EventDispatcher::Frame().Update();
             // std::cout << "       *========== " << tickClock.GetTick() << " ==========*\n";
             CPU_PROFILER_TOTAL_BEGIN()
 
@@ -228,7 +231,7 @@ namespace tomato
 
             systemManager_.FixedUpdate(simCtx, mode);
 
-            EventDispatcher::GetInstance().Update();
+            EventDispatcher::Simulation().Update();
             currState_->Update();   // !!!!!! temporary !!!!!!
 
             ++simCtx.tick;
@@ -341,7 +344,7 @@ namespace tomato
             netSession_.DeactivateRemovedPlayers(simCtx.tick);
 
             systemManager_.FixedUpdate(simCtx, RunMode::Rollback);
-            EventDispatcher::GetInstance().Update();
+            EventDispatcher::Simulation().Update();
             currState_->Update();   // !!!!!! temporary !!!!!!
 
             ++simCtx.tick;
