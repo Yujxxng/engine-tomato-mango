@@ -13,7 +13,7 @@ namespace tomato
 {
 	NetworkPanel::NetworkPanel(float width, float height, float x, float y) : EditorPanel(width, height, x, y)
 	{
-		EventDispatcher::GetInstance().Connect<Event::OnShowNetworkHUD, &NetworkPanel::OnSetOpen>(*this);
+		EventDispatcher::Frame().Connect<Event::OnShowNetworkHUD, &NetworkPanel::OnSetOpen>(*this);
 		open_ = false;
 	}
 
@@ -47,12 +47,12 @@ namespace tomato
 		{
 			client = true;
 			server = true;
-			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ client, server }); // { client, server }
+			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ client, server }); // { client, server }
 		}
 		if (ImGui::Button("LAN Client", ImVec2(80, 20)))
 		{
 			client = true;
-			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ client, false });
+			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ client, false });
 		}
 		ImGui::SameLine();
 		ImGui::SetNextItemWidth(112);
@@ -62,7 +62,7 @@ namespace tomato
 		if (ImGui::Button("LAN Match Server Only", ImVec2(200, 20)))
 		{
 			server = true;
-			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ false, server });
+			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ false, server });
 		}
 	}
 	void NetworkPanel::DrawClientModeButton(EditorContext& eCtx)
@@ -75,7 +75,7 @@ namespace tomato
 		if (ImGui::Button("Stop Client", ImVec2(200, 20)))
 		{
 			client = false;
-			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ client, false });
+			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ client, false });
 		}
 	}
 	void NetworkPanel::DrawServerModeButton(EditorContext& eCtx)
@@ -86,7 +86,7 @@ namespace tomato
 		if (ImGui::Button("Stop Server", ImVec2(200, 20)))
 		{
 			server = false;
-			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ false, server });
+			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ false, server });
 		}
 	}
 	void NetworkPanel::DrawHostModeButton(EditorContext& eCtx)
@@ -100,7 +100,7 @@ namespace tomato
 		{
 			client = false;
 			server = false;
-			EventDispatcher::GetInstance().Enqueue(Event::NetworkModeRequest{ client, server });
+			EventDispatcher::Frame().Enqueue(Event::NetworkModeRequest{ client, server });
 		}
 	}
 }

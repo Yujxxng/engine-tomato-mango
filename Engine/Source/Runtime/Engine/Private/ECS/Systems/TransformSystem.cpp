@@ -1,4 +1,4 @@
-﻿#include "ECS/Systems/TransformSystem.h"
+#include "ECS/Systems/TransformSystem.h"
 #include "ECS/Components/ActiveTag.h"
 #include "ECS/Components/Transform.h"
 #include "ECS/Components/Hierarchy.h"
@@ -20,7 +20,7 @@ namespace tomato
 {
     void TransformSystem::Update(SimContext &simCtx)
     {
-        EventDispatcher::GetInstance().Update<LandingEvent>();
+        EventDispatcher::Simulation().Update<LandingEvent>();
 
         CPU_PROFILER_BLOCK_BEGIN(TransformSystem::Update);
         auto& registry = simCtx.state->GetRegistry();

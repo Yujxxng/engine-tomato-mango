@@ -66,14 +66,14 @@ void NetTestState::Init()
     SpawnTestItems();
 
     //// 충돌 이벤트 연결
-    EventDispatcher::GetInstance().Connect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
+    EventDispatcher::Simulation().Connect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
 }
 
 void NetTestState::Update() {}
 
 void NetTestState::Exit()
 {
-    EventDispatcher::GetInstance().Disconnect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
+    EventDispatcher::Simulation().Disconnect<TriggerEnterEvent, &NetTestState::OnTriggerEnter>(*this);
 }
 
 void NetTestState::CreateDefaultEntities()

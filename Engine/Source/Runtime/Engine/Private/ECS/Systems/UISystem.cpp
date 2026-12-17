@@ -1,4 +1,4 @@
-﻿#include <entt/entt.hpp>
+#include <entt/entt.hpp>
 
 #include "ECS/Systems/UISystem.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
@@ -30,7 +30,7 @@ namespace tomato
 {
 	UISystem::UISystem()
 	{
-		EventDispatcher::GetInstance().Connect<ChangeFramebufferSizeEvent, &UISystem::OnChangeWindowSize>(*this);
+		EventDispatcher::Frame().Connect<ChangeFramebufferSizeEvent, &UISystem::OnChangeWindowSize>(*this);
 	}
 
 	void UISystem::Update(SimContext& ctx)

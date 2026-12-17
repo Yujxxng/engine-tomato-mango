@@ -13,7 +13,15 @@ namespace tomato {
     public:
         ~EventDispatcher() = default;
 
-        static EventDispatcher& GetInstance()
+        // 틱 단위: 시뮬레이션, FixedUpdate / Resimulate에서 Update
+        static EventDispatcher& Simulation()
+        {
+            static EventDispatcher instance;
+            return instance;
+        }
+
+        // 프레임 단위: UI, Editor, 엔진 등, 메인 루프에서 프레임당 1회 Update
+        static EventDispatcher& Frame()
         {
             static EventDispatcher instance;
             return instance;

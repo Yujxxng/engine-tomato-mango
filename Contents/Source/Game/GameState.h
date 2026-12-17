@@ -1,9 +1,9 @@
-﻿#ifndef MANGO_MYSTATE_H
+#ifndef MANGO_MYSTATE_H
 #define MANGO_MYSTATE_H
 
 #include "State/State.h"
 #include "Collision/CollisionEventFwd.h"
-#include "PlayTest/UIController.h"
+#include "UI/UIController.h"
 #include "GameObject/Character/MovementMode.h"
 
 #include "Wave/WaveEventFwd.h"

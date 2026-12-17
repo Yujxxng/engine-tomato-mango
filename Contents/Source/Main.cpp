@@ -13,7 +13,6 @@
 
 #else
 #include "Resource/PathManager.h"
-#include "PlayTest/ExampleState.h"
 #include "Game/GameState.h"
 #include "Game/LobbyState.h"
 

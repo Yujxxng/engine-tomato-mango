@@ -1,4 +1,4 @@
-﻿#include "UI/InputUI.h"
+#include "UI/InputUI.h"
 #include "Input/InputEvents.h"
 #include "Input/KeyStateMap.h"
 
@@ -16,7 +16,7 @@ namespace tomato
 {
     InputUI::InputUI()
     {
-        EventDispatcher::GetInstance().Connect<ChangeRunModeEvent, &InputUI::OnChangeRunMode>(*this);
+        EventDispatcher::Frame().Connect<ChangeRunModeEvent, &InputUI::OnChangeRunMode>(*this);
     }
 
 	bool InputUI::OnKeyEvent(const KeyEvent& keyEvent)
