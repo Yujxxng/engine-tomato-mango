@@ -2,7 +2,7 @@
 #define MANGO_LOBBYSTATE_H
 
 #include "State/State.h"
-#include "PlayTest/UIController.h"
+#include "UI/UIController.h"
 
 class LobbyState : public tomato::State {
 public:

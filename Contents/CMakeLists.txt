@@ -1,34 +1,21 @@
-﻿set(CONTENTS_HEADERS
-		Source/PlayTest/TestState.h
-		Source/PlayTest/LoadState.h
-		Source/PlayTest/CollisionTestComponent.h
-		Source/PlayTest/UIController.h
+set(CONTENTS_HEADERS
+		Source/UI/UIController.h
         Source/Game/WaveManager.h
-		Source/jung/WaveManagerFwd.h
-		Source/PlayTest/TimerTestComponent.h
-		Source/PlayTest/TimerTestSystem.h
 		Source/Game/WavePool.h
 		Source/Game/WaveColliderPool.h
 		Source/Game/Wave/WaveEvent.h
 		Source/Game/Wave/WaveEventFwd.h
-		Source/PlayTest/ExampleState.h
-		Source/PlayTest/RenderTestState.h
 )
 
 set(CONTENTS_SOURCES
         Source/Main.cpp
-		Source/PlayTest/TestState.cpp
-		Source/PlayTest/LoadState.cpp
-		Source/PlayTest/UIController.cpp
-		Source/PlayTest/TimerTestSystem.cpp
+		Source/UI/UIController.cpp
 		Source/Game/GameState.cpp
         Source/Game/WaveSystem.cpp
         Source/Game/WavePool.cpp
         Source/Game/WaveColliderPool.cpp
         Source/Game/WaveManager.cpp
         Source/Game/LobbyState.cpp
-		Source/PlayTest/ExampleState.cpp
-		Source/PlayTest/RenderTestState.cpp
 		Source/Input/GameInput.h
 		Source/Input/GameInput.cpp
 		Source/NetTest/NetTestState.h
