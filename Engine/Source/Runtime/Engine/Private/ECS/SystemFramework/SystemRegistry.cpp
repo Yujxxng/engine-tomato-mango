@@ -48,6 +48,7 @@ namespace tomato
         manager.AddSystem(FramePhase::PreRender, RunMode::Game, std::make_unique<PlayerCameraSystem>());
         manager.AddSystem(FramePhase::PreRender, RunMode::Game | RunMode::Editor,
             std::make_unique<CameraTransformSystem>());
+        manager.AddSystem(FramePhase::PreRender, RunMode::Game, std::make_unique<RollbackSmoothingSystem>());
         for (const auto& factory : frameFactories_[FramePhase::PreRender])
             manager.AddSystem(FramePhase::PreRender, factory.mode, factory.factory());
 

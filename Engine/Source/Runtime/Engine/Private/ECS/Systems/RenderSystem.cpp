@@ -2,6 +2,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "ECS/Systems/RenderSystem.h"
+#include "ECS/Systems/RollbackSmoothingSystem.h"
 #include "ECS/Entity/Entity.h"
 #include "ECS/Components/Camera.h"
 #include "ECS/Components/Transform.h"
@@ -89,7 +90,7 @@ namespace tomato
                         shader->SetUniformInt("uTexture", 0);
                     }
 
-                    const auto& mtx = trf.GetTransformMatrix();
+                    const auto& mtx = RollbackSmoothingSystem::GetSmoothedModelMatrix(registry, drawItem.entity, trf);
                     shader->SetUniformMat4("uModel", mtx);
                     shader->SetUniformMat3("uNormal", glm::transpose(glm::inverse(glm::mat3(mtx))));
                     shader->SetUniformVec4("uColor", render.color);
@@ -150,7 +151,7 @@ namespace tomato
                         shader->SetUniformVec3("uLightPos", glm::vec3(0, 10, 0));
                     }
 
-                    const auto& mtx = trf.GetTransformMatrix();
+                    const auto& mtx = RollbackSmoothingSystem::GetSmoothedModelMatrix(registry, drawItem.entity, trf);
                     shader->SetUniformMat4("uModel", mtx);
                     shader->SetUniformMat3("uNormal", glm::transpose(glm::inverse(glm::mat3(mtx))));
                     shader->SetUniformInt("uTexture", 0);

@@ -7,6 +7,7 @@
 #include "State/State.h"
 #include "State/StateEvent.h"
 #include "ECS/Systems/GarbageEntityCollectionSystem.h"
+#include "ECS/Systems/RollbackSmoothingSystem.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 #include "ECS/SystemFramework/SystemRegistry.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
@@ -87,8 +88,12 @@ namespace tomato
             {
                 // std::cout << "       Rollback " << lateT << "~" << currT << "\n";
                 SimContext rbSimCtx{ currState_.get(), lateT };
+                auto& registry = currState_->GetRegistry();
+
+                RollbackSmoothingSystem::CaptureRenderPositions(registry);
                 Rollback(rbSimCtx);
                 Resimulate(rbSimCtx, currT);
+                RollbackSmoothingSystem::ComputeCorrectionOffsets(registry);
                 // std::cout << "       Rollback finish\n";
             }
             // ----------* Rollback and resimulate

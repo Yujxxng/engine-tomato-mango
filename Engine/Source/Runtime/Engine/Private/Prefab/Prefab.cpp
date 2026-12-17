@@ -126,7 +126,9 @@ namespace tomato::Prefab
         registry.emplace<PlayerControlledComponent>(obj);
         registry.emplace<MovementComponent>(obj);
         registry.emplace<CharacterTag>(obj);
+
         registry.emplace<RollbackEntityTag>(obj);
+        registry.emplace<RollbackSmoothingComponent>(obj);
 
         registry.get<RenderComponent>(obj).mesh = sphereID;
 
