@@ -7,6 +7,7 @@
 #include "State/State.h"
 #include "State/StateEvent.h"
 #include "ECS/Systems/GarbageEntityCollectionSystem.h"
+#include "ECS/Systems/RollbackSmoothingSystem.h"
 #include "ECS/SystemFramework/SystemUpdateContexts.h"
 #include "ECS/SystemFramework/SystemRegistry.h"
 #include "GameNetwork/Rollback/RollbackManager.h"
@@ -90,8 +91,12 @@ namespace tomato
             {
                 // std::cout << "       Rollback " << lateT << "~" << currT << "\n";
                 SimContext rbSimCtx{ currState_.get(), lateT };
+                auto& registry = currState_->GetRegistry();
+
+                RollbackSmoothingSystem::CaptureRenderPositions(registry);
                 Rollback(rbSimCtx);
                 Resimulate(rbSimCtx, currT);
+                RollbackSmoothingSystem::ComputeCorrectionOffsets(registry);
                 // std::cout << "       Rollback finish\n";
             }
             // ----------* Rollback and resimulate
@@ -201,7 +206,6 @@ namespace tomato
 
             // GetSimulateNum()에서 이번 프레임에 시뮬레이션 할 시간을 미리 소비하므로,
             //  빠져나가면 남은 시간은 버려지기만 할 뿐, 프레임이 밀렸을 때처럼 몰아서 따라잡지 않음
-            UpdateLocalPlayerInputs(simCtx.tick);
             if (networkRuntime_.HasClient())
             {
                 auto& netSession_ = networkRuntime_.Client().GameNet();
@@ -218,8 +222,7 @@ namespace tomato
                 TICK_LOG("\n *--------- " << simCtx.tick << " ---------*\n");
             }
 
-
-            UpdateLocalPlayerInputs(simCtx.tick);
+            UpdateLocalPlayerInputs(simCtx.tick);   // 스톨 확인 뒤에 호출해야 함
 
             if (networkRuntime_.HasClient())
             {

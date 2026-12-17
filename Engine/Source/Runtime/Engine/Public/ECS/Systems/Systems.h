@@ -13,6 +13,7 @@
 #include "ECS/Systems/ParticleSimulationSystem.h"
 #include "ECS/Systems/PlayerCameraSystem.h"
 #include "ECS/Systems/RenderSystem.h"
+#include "ECS/Systems/RollbackSmoothingSystem.h"
 #include "ECS/Systems/ScreenUIRenderSystem.h"
 #include "ECS/Systems/TargetSystem.h"
 #include "ECS/Systems/TransformSystem.h"

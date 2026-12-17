@@ -252,6 +252,7 @@ set(ENGINE_HEADERS
         Source/Runtime/Editor/Public/EditorEvents.h
 		Source/Runtime/Core/Public/Network/NetSerializableInt.h
 		Source/Runtime/Engine/Public/Resource/Resources.h
+		Source/Runtime/Engine/Public/ECS/Systems/RollbackSmoothingSystem.h
 )
 
 set(ENGINE_SOURCES
@@ -359,6 +360,7 @@ set(ENGINE_SOURCES
 		Source/Runtime/Engine/Private/ECS/Systems/ParticleSimulationSystem.cpp
         Source/Runtime/Engine/Private/Resource/Render/ParticleEffect.cpp
 		Source/Runtime/Engine/Private/ECS/Systems/TargetSystem.cpp
+		Source/Runtime/Engine/Private/ECS/Systems/RollbackSmoothingSystem.cpp
 )
 
 add_library(engine STATIC
